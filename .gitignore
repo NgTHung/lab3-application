@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Data and build outputs (share through Drive, not git)
+backend/data/raw/*.pdf
+backend/data/processed/
+backend/data/feedback.jsonl
+backend/index/
+backend/eval/results/
+
+# Frontend
+node_modules/
+frontend/dist/

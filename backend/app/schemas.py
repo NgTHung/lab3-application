@@ -1,0 +1,80 @@
+"""API contract shared with the frontend and the eval scripts.
+
+Any change here must be followed by `uv run python -m scripts.export_openapi`
+and `npm run gen` in frontend/, and reviewed by the frontend owner.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Mode = Literal["raptor", "flat", "bm25", "hybrid"]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    mode: Mode = "raptor"
+    budget_tokens: int = Field(default=3000, ge=200, le=16000)
+
+
+class Citation(BaseModel):
+    node_id: str
+    page: int = Field(description="Printed page number in the handbook")
+    pdf_page: int = Field(description="1-based PDF page, for sotay.pdf#page=N links")
+    section: str
+    quote: str
+
+
+class RetrievedNode(BaseModel):
+    node_id: str
+    layer: int = Field(description="0 = original chunk, >0 = RAPTOR summary")
+    score: float
+    text: str
+    pages: list[int]
+    section: str
+
+
+class Meta(BaseModel):
+    mode: Mode
+    model: str
+    index_version: str
+    latency_ms: int
+    budget_tokens: int
+    context_tokens: int
+
+
+class AskResponse(BaseModel):
+    answer: str
+    refused: bool = Field(description="True when the handbook does not cover the question")
+    citations: list[Citation]
+    retrieved: list[RetrievedNode]
+    meta: Meta
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    mock: bool
+    index_loaded: bool
+    index_version: str | None
+    model: str
+
+
+class NodeDetail(BaseModel):
+    node_id: str
+    layer: int
+    text: str
+    pages: list[int]
+    section: str
+    children: list[str]
+
+
+class FeedbackRequest(BaseModel):
+    question: str
+    answer: str
+    rating: Literal[1, -1]
+    comment: str | None = None
+    meta: Meta | None = None
+
+
+class FeedbackResponse(BaseModel):
+    ok: bool

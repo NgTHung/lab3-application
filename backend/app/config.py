@@ -1,0 +1,49 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    """All runtime configuration. Values come from env vars or backend/.env."""
+
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    # Mock mode: canned responses, no index / embedder / LLM needed.
+    mock: bool = False
+    mock_delay_ms: int = 600
+
+    # Any OpenAI-compatible endpoint (Featherless, OpenRouter, Ollama /v1, ...).
+    llm_provider: str = "featherless"
+    llm_base_url: str = "https://api.featherless.ai/v1"
+    llm_api_key: str = ""
+    llm_model: str = "zai-org/GLM-5.3-Flash"
+    llm_timeout_s: float = 120.0
+    llm_max_tokens: int = 1024
+    llm_concurrency: int = 1
+    # Provider-specific extras, e.g. {"chat_template_kwargs": {"enable_thinking": false}}
+    llm_extra_body: dict = {}
+
+    embed_model: str = "BAAI/bge-m3"
+    embed_device: str = "cpu"
+
+    data_dir: Path = BACKEND_DIR / "data"
+    index_dir: Path = BACKEND_DIR / "index"
+    pdf_filename: str = "sotay.pdf"
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+
+    default_budget_tokens: int = 3000
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    @property
+    def model_label(self) -> str:
+        return f"{self.llm_provider}/{self.llm_model}"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

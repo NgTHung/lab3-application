@@ -1,0 +1,3 @@
+{"id": "q001", "question": "Sinh viên được hoãn thi cuối học kỳ trong những trường hợp nào?", "gold_answer": "Trường hợp đột xuất, có lý do chính đáng như ốm đau, tai nạn, hoàn cảnh khó khăn đột xuất.", "gold_pages": [61], "type": "fact", "section": "Quy chế Đào tạo trình độ Đại học"}
+{"id": "q002", "question": "Điểm BL và điểm M có được tính vào điểm trung bình tích lũy không?", "gold_answer": "Không. Điểm bảo lưu (BL) và điểm miễn (M) không tính vào điểm trung bình học kỳ và điểm trung bình tích lũy.", "gold_pages": [61], "type": "fact", "section": "Quy chế Đào tạo trình độ Đại học"}
+{"id": "q003", "question": "Học phí của ngành Khoa học máy tính năm 2030 là bao nhiêu?", "gold_answer": null, "gold_pages": [], "type": "unanswerable", "section": null}

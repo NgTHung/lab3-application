@@ -1,0 +1,15 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+}
+body { margin: 0; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.muted { opacity: 0.65; font-size: 0.9em; }
+.error { color: #c0392b; }
+.answer { white-space: pre-wrap; }
+.badge { font-size: 0.75em; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px; }
+details { margin: 4px 0; }
+pre { white-space: pre-wrap; font-size: 0.85em; }
