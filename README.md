@@ -34,6 +34,7 @@ cd backend
 uv sync --python 3.12 --extra ml --extra indexing
 
 # 1. PDF -> pages -> chunks (the PDF goes in backend/data/raw/sotay.pdf)
+#    Pages with no usable text layer come from backend/data/overrides/pNNN.md (see the README there)
 uv run python -m indexing.extract
 uv run python -m indexing.chunk --max-tokens 250
 
@@ -91,6 +92,12 @@ cd ../backend; uv run uvicorn app.main:app --port 8000
 
 Any OpenAI-compatible endpoint works through `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`).
 The default is Featherless with `zai-org/GLM-5.3-Flash`. The model label is recorded in `meta.model` of every response.
+
+Check that the key and model work before running the full pipeline:
+
+```powershell
+cd backend; uv run python -m scripts.llm_smoke
+```
 
 ## Tests
 

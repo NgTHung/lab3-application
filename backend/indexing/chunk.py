@@ -17,7 +17,8 @@ from app.config import get_settings
 from app.services.tokens import count_tokens
 
 ARTICLE = re.compile(r"^Điều\s+\d+[a-z]?\.\s")
-SENTENCE_END = re.compile(r"(?<=[.;:!?])\s+")
+# No ":" here: "Loại xe: 26 chỗ" or "13/9/2023: Thi Anh văn" must stay in one piece.
+SENTENCE_END = re.compile(r"(?<=[.;!?])\s+")
 
 
 @dataclass
@@ -42,18 +43,30 @@ def heading(para: str, limit: int = 90) -> str:
     return first if len(first) <= limit else first[:limit].rsplit(" ", 1)[0] + "…"
 
 
-def split_long(para: str, max_tokens: int) -> list[str]:
+def _pack(units: list[str], sep: str, max_tokens: int) -> list[str]:
     pieces, current = [], ""
-    for sentence in SENTENCE_END.split(para):
-        candidate = f"{current} {sentence}".strip()
+    for unit in units:
+        candidate = f"{current}{sep}{unit}" if current else unit
         if current and count_tokens(candidate) > max_tokens:
             pieces.append(current)
-            current = sentence
+            current = unit
         else:
             current = candidate
     if current:
         pieces.append(current)
     return pieces
+
+
+def split_long(para: str, max_tokens: int) -> list[str]:
+    """Split an oversized paragraph. Multi-line paragraphs (lists, calendars)
+    break between lines; a single line breaks between sentences. A single
+    sentence longer than the budget is kept whole."""
+    if "\n" in para:
+        lines: list[str] = []
+        for line in para.split("\n"):
+            lines += split_long(line, max_tokens) if count_tokens(line) > max_tokens else [line]
+        return _pack(lines, "\n", max_tokens)
+    return _pack(SENTENCE_END.split(para), " ", max_tokens)
 
 
 def chunk(pages: list[dict], max_tokens: int) -> list[dict]:
