@@ -1,0 +1,9 @@
+{
+  "name": "Sổ tay SV · Hoàn thiện thiết kế",
+  "id": "sotay-qa-finish",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

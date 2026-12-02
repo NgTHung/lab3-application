@@ -26,3 +26,13 @@ Mở `index.html` bằng Chrome. Font (Be Vietnam Pro, Noto Sans, JetBrains Mono
 5. Sau khi nhập: gom các ô variant ở trang 02 thành Component Set, tạo Variables theo trang 01, nối prototype theo bảng ở trang 05.
 
 Frame đặt tên `Man / TrangThai / ThietBi` (ví dụ `HoiDap / S7-TuChoi / 375`). Dữ liệu mẫu lấy từ `backend/app/services/mock.py`.
+
+## Plugin hoàn thiện (Variables, Component Set, Prototype)
+
+Dùng cho file đã nhập bằng Figma MCP (khung `02 Components`, `03 Screens…`, `04 Screens…`).
+
+1. Mở file trong **Figma desktop**.
+2. Menu **Plugins → Development → Import plugin from manifest…**, chọn `plugin/manifest.json`.
+3. Chạy **Sổ tay SV · Hoàn thiện thiết kế**, đợi bảng "Kết quả". Dòng có `⚠` là phần cần làm tay.
+
+Link "Mở trang 61" trỏ tới `http://localhost:8000/static/sotay.pdf#page=62`.
