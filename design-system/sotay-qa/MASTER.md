@@ -29,17 +29,21 @@ Không dùng các skill `ui-styling`, `design`, `brand`, `banner-design`, `slide
 :root {
   /* Màu */
   --color-primary: #2563EB;        --color-on-primary: #FFFFFF;
+  --color-primary-hover: #1D4ED8;  /* hover nút chính */
   --color-primary-soft: #DBEAFE;   /* nền chip [n], bong bóng câu hỏi */
+  --color-on-primary-soft: #1D4ED8; /* chữ trên nền primary-soft (chip [n]): 5.49:1; primary trên soft chỉ 4.24:1 */
   --color-text: #0F172A;           --color-text-muted: #475569;
-  --color-border: #E2E8F0;
+  --color-text-subtle: #64748B;    /* placeholder, chú thích (4.55:1 trên bg) */
+  --color-border: #E2E8F0;         --color-border-strong: #CBD5E1;  /* viền ô nhập */
   --color-surface: #FFFFFF;        --color-bg: #F8FAFC;
   --color-layer-0: #475569;        --color-layer-0-bg: #F1F5F9;  /* Đoạn gốc */
   --color-layer-1: #6D28D9;        --color-layer-1-bg: #EDE9FE;  /* Tóm tắt cấp 1 */
   --color-layer-2: #0F766E;        --color-layer-2-bg: #CCFBF1;  /* Tóm tắt cấp 2 */
   --color-layer-3: #BE185D;        --color-layer-3-bg: #FCE7F3;  /* Tóm tắt cấp 3+ */
   --color-refusal: #92400E;        --color-refusal-bg: #FFFBEB;  --color-refusal-border: #FCD34D;
-  --color-danger: #B91C1C;         --color-danger-bg: #FEF2F2;
-  --color-success: #15803D;
+  --color-danger: #B91C1C;         --color-danger-bg: #FEF2F2;   --color-danger-border: #FECACA;
+  --color-success: #15803D;        --color-success-bg: #F0FDF4;
+  --color-overlay: rgb(15 23 42 / 0.40);  /* lớp phủ sau sheet, drawer, modal */
 
   /* Chữ */
   --font-heading: 'Be Vietnam Pro', 'Noto Sans', system-ui, sans-serif;
