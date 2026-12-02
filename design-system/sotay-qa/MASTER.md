@@ -16,6 +16,11 @@ Plan đầy đủ (màn hình, trạng thái, component, câu chữ, ánh xạ A
 | Font | Be Vietnam Pro (tiêu đề, nút) + Noto Sans (chữ thân) | Cặp "Vietnamese Friendly". Không dùng DM Sans (không có bộ chữ tiếng Việt) |
 | Icon | Lucide (`lucide-react`), nét 1.75px, cỡ 16/20/24 | Không dùng emoji làm icon |
 
+## Stack
+
+Frontend là React + Vite + CSS thuần (biến trong `frontend/src/index.css`), không dùng Tailwind hay shadcn/ui.
+Không dùng các skill `ui-styling`, `design`, `brand`, `banner-design`, `slides` cho app này; chỉ dùng `ui-ux-pro-max` và file này.
+
 ## Token (CSS variables, đặt trong `frontend/src/index.css`)
 
 ```css
@@ -65,7 +70,7 @@ Plan đầy đủ (màn hình, trạng thái, component, câu chữ, ánh xạ A
 - [ ] Bóng chỉ `--shadow-sm` (thẻ) và `--shadow-md` (ngăn, modal). Bo góc 10px thẻ, 6px chip/badge, tròn cho nút icon.
 - [ ] Câu hỏi của người dùng: bong bóng nhỏ canh phải, nền `--color-primary-soft`. Câu trả lời: thẻ rộng canh trái, nền trắng.
 - [ ] Thẻ Nguồn là context card: viền trái 3px theo màu tầng, các viền khác 1px `--color-border`. Badge tầng luôn có chữ, không chỉ màu.
-- [ ] Đang tìm nguồn: chỉ báo 3 chấm nhấp nháy, không spinner. Câu trả lời stream từng chữ.
+- [ ] Đang tìm nguồn: skeleton 3 dòng kèm chỉ báo 3 chấm nhấp nháy, không spinner. Câu trả lời stream từng chữ.
 - [ ] Chuyển động 150–250ms, cùng `--ease`; tắt khi `prefers-reduced-motion`.
 - [ ] Chữ thân 16px (ô nhập cũng 16px để iOS không zoom), không chữ nào dưới 12px, line-height câu trả lời ≥ 1.6.
 - [ ] Mọi màu lấy từ biến, không có mã hex rời trong component.
