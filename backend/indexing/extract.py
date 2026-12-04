@@ -1,6 +1,7 @@
 """Step 1: PDF -> data/processed/pages.jsonl
 
-Each record: {pdf_page, page, section, paragraphs: [str], needs_ocr: bool}
+Each record: {pdf_page, page, section, paragraphs: [str], has_tables, needs_ocr}
+Table rows become paragraphs of the form "label | content | score".
 
 Usage (from backend/):  uv run python -m indexing.extract
 """
@@ -10,6 +11,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.config import get_settings
 from indexing.toc import PAGE_OFFSET, section_for_page
@@ -29,9 +31,27 @@ class Line:
     col_right: float = 0.0  # right edge of the column this line sits in
 
 
+# The bus-route pages (PDF 148-156) use a font whose text layer drops the
+# circumflex and misplaces tone marks. The damage is limited to a few label
+# words, so they are repaired with a fixed list (checked against the rendered page).
+BROKEN_GLYPHS = [
+    ("đo \u0323ng", "động"),
+    ("Thơì", "Thời"),
+    ("chuyén", "chuyến"),
+    ("cać h", "cách"),
+    ("cho \u0303", "chỗ"),
+    ("Cư \u0323ly", "Cự ly"),
+    ("Só chuyến", "Số chuyến"),
+]
+COMBINING = re.compile("[\u0300-\u036f]")
+
+
 def clean_text(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).replace("­", "")
-    return re.sub(r"\s+", " ", text).strip()
+    text = unicodedata.normalize("NFC", text).replace("\u00ad", "")
+    text = re.sub(r"\s+", " ", text).strip()
+    for bad, good in BROKEN_GLYPHS:
+        text = text.replace(bad, good)
+    return text
 
 
 def merge_paragraphs(lines: list[Line]) -> list[str]:
@@ -62,7 +82,75 @@ def merge_paragraphs(lines: list[Line]) -> list[str]:
     return paragraphs
 
 
-def extract(pdf_path) -> list[dict]:
+def join_cell(cell: str) -> str:
+    return " ".join(clean_text(line) for line in cell.splitlines() if line.strip())
+
+
+def table_rows(rows: list[list[str | None]]) -> list[str]:
+    """Serialize table rows as "label | content | score" so cells that belong
+    together stay together. A None cell is part of a merged cell: in the first
+    column it repeats the row label above (e.g. sub-items of "1.7."), elsewhere
+    it is skipped."""
+    out: list[str] = []
+    label = ""
+    for row in rows:
+        cells: list[str] = []
+        for j, cell in enumerate(row):
+            if cell is None:
+                if j == 0 and label:
+                    cells.append(label)
+                continue
+            text = join_cell(cell)
+            if j == 0:
+                label = text
+            if text:
+                cells.append(text)
+        if cells:
+            out.append(" | ".join(cells))
+    return out
+
+
+def page_paragraphs(lines: list[Line], tables: list[tuple[float, float, float, float, list]]) -> list[str]:
+    """Body text around the tables, in top-to-bottom order. Lines whose center
+    falls inside a table are dropped; the table contributes its rows instead."""
+
+    def inside(ln: Line, bbox) -> bool:
+        cx, cy = (ln.x0 + ln.x1) / 2, (ln.y0 + ln.y1) / 2
+        return bbox[0] <= cx <= bbox[2] and bbox[1] <= cy <= bbox[3]
+
+    body = [ln for ln in lines if not any(inside(ln, t[:4]) for t in tables)]
+    paragraphs: list[str] = []
+    for x0, y0, x1, y1, rows in sorted(tables, key=lambda t: t[1]):
+        above = [ln for ln in body if ln.y0 < y0]
+        body = [ln for ln in body if ln.y0 >= y0]
+        if above:
+            paragraphs += merge_paragraphs(above)
+        paragraphs += table_rows(rows)
+    if body:
+        paragraphs += merge_paragraphs(body)
+    return paragraphs
+
+
+def load_override(path: Path) -> tuple[dict, list[str]]:
+    """Read a page override (see data/overrides/README.md): optional
+    `key: value` front matter between --- lines, then paragraphs separated by
+    blank lines. Line breaks inside a paragraph are kept."""
+    text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8")).replace("\r\n", "\n")
+    meta: dict = {}
+    if text.startswith("---\n"):
+        header, text = text[4:].split("\n---\n", 1)
+        for line in header.splitlines():
+            if ":" in line:
+                key, value = line.split(":", 1)
+                meta[key.strip()] = value.strip()
+    paragraphs = [
+        "\n".join(re.sub(r"[ \t]+", " ", ln).strip() for ln in block.splitlines() if ln.strip())
+        for block in re.split(r"\n\s*\n", text)
+    ]
+    return meta, [para for para in paragraphs if para]
+
+
+def extract(pdf_path, overrides_dir: Path | None = None) -> list[dict]:
     import pymupdf  # installed with `uv sync --extra indexing`
 
     records = []
@@ -81,7 +169,13 @@ def extract(pdf_path) -> list[dict]:
                 cleaned = clean_text(text)
                 if cleaned:
                     lines.append(Line(x0, y0, x1, y1, cleaned))
-            paragraphs = merge_paragraphs(lines) if lines else []
+            tables = [(*t.bbox, t.extract()) for t in page.find_tables().tables]
+            paragraphs = page_paragraphs(lines, tables)
+            override = overrides_dir / f"p{pdf_page:03d}.md" if overrides_dir else None
+            if override is not None and override.exists():
+                meta, paragraphs = load_override(override)
+                if "page" in meta:
+                    printed = int(meta["page"])
             if printed is None:
                 printed = max(0, pdf_page - PAGE_OFFSET)
             records.append(
@@ -90,7 +184,9 @@ def extract(pdf_path) -> list[dict]:
                     "page": printed,
                     "section": section_for_page(printed),
                     "paragraphs": paragraphs,
+                    "has_tables": bool(tables),
                     "needs_ocr": not paragraphs,
+                    "override": override is not None and override.exists(),
                 }
             )
     return records
@@ -101,9 +197,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pdf", default=str(settings.data_dir / "raw" / settings.pdf_filename))
     ap.add_argument("--out", default=str(settings.data_dir / "processed" / "pages.jsonl"))
+    ap.add_argument("--overrides", default=str(settings.data_dir / "overrides"))
     args = ap.parse_args()
 
-    records = extract(args.pdf)
+    records = extract(args.pdf, Path(args.overrides))
     with open(args.out, "w", encoding="utf-8") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -111,8 +208,14 @@ def main() -> None:
     empty = [r["pdf_page"] for r in records if r["needs_ocr"]]
     words = sum(len(p.split()) for r in records for p in r["paragraphs"])
     print(f"{len(records)} pages, {words} words -> {args.out}")
+    overridden = [r["pdf_page"] for r in records if r["override"]]
+    if overridden:
+        print(f"Pages taken from {args.overrides}: {overridden}")
     if empty:
         print(f"Pages with no text layer (need OCR or a vision model): {empty}")
+    damaged = [r["pdf_page"] for r in records if any(COMBINING.search(p) for p in r["paragraphs"])]
+    if damaged:
+        print(f"Pages with unrepaired diacritics (extend BROKEN_GLYPHS): {damaged}")
 
 
 if __name__ == "__main__":

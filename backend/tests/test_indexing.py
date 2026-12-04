@@ -1,5 +1,38 @@
-from indexing.chunk import chunk
-from indexing.extract import Line, merge_paragraphs
+from indexing.chunk import chunk, split_long
+from indexing.extract import Line, clean_text, load_override, merge_paragraphs, table_rows
+
+
+def test_table_rows_keep_cells_together_and_repeat_merged_labels():
+    rows = [
+        ["1.7.", "Là thành viên trong Ban tổ chức:", None],
+        [None, "- Ban tổ chức", "+ 10 điểm/hoạt\nđộng"],
+        ["", "trình, cuộc thi", ""],
+    ]
+    assert table_rows(rows) == [
+        "1.7. | Là thành viên trong Ban tổ chức:",
+        "1.7. | - Ban tổ chức | + 10 điểm/hoạt động",
+        "trình, cuộc thi",
+    ]
+
+
+def test_clean_text_repairs_bus_page_glyphs():
+    raw = "Só chuyén: 70 Thơì gian hoạt đo ̣ng Loại xe: 26 cho ̃ Cư ̣ly: 29 km Giãn cać h"
+    assert clean_text(raw) == "Số chuyến: 70 Thời gian hoạt động Loại xe: 26 chỗ Cự ly: 29 km Giãn cách"
+
+
+def test_split_long_keeps_calendar_lines_whole():
+    lines = [f"{d}/11 - {d + 6}/11/2023: THI GIỮA HK1 (K2022) và một số nội dung khác" for d in range(1, 25)]
+    pieces = split_long("\n".join(lines), max_tokens=80)
+    assert len(pieces) > 1
+    assert [ln for piece in pieces for ln in piece.split("\n")] == lines
+
+
+def test_load_override(tmp_path):
+    path = tmp_path / "p043.md"
+    path.write_text("---\npage: 42\nsource: test\n---\nTiêu đề\nDòng 2\n\n- a\n- b\n", encoding="utf-8")
+    meta, paragraphs = load_override(path)
+    assert meta == {"page": "42", "source": "test"}
+    assert paragraphs == ["Tiêu đề\nDòng 2", "- a\n- b"]
 
 
 def test_merge_paragraphs_rebuilds_justified_lines():
