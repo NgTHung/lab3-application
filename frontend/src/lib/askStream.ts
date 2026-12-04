@@ -10,7 +10,8 @@ export type AskStreamEvent =
   | { event: 'error'; data: { detail: string } }
 
 export async function* askStream(body: AskRequest, signal?: AbortSignal): AsyncGenerator<AskStreamEvent> {
-  const res = await fetch('/api/ask/stream', {
+  const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+  const res = await fetch(`${baseUrl}/api/ask/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -25,21 +26,29 @@ export async function* askStream(body: AskRequest, signal?: AbortSignal): AsyncG
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer += value
-    let sep: number
-    while ((sep = buffer.indexOf('\n\n')) >= 0) {
-      const raw = buffer.slice(0, sep)
-      buffer = buffer.slice(sep + 2)
-      let event = 'message'
-      let data = ''
-      for (const line of raw.split('\n')) {
-        if (line.startsWith('event: ')) event = line.slice(7)
-        else if (line.startsWith('data: ')) data += line.slice(6)
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += value
+      buffer = buffer.replace(/\r\n/g, '\n')
+      let sep: number
+      while ((sep = buffer.indexOf('\n\n')) >= 0) {
+        const raw = buffer.slice(0, sep)
+        buffer = buffer.slice(sep + 2)
+        let event = 'message'
+        const data: string[] = []
+        for (const line of raw.split('\n')) {
+          if (line.startsWith('event:')) event = line.slice(6).trim()
+          else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''))
+        }
+        if (data.length && ['retrieved', 'token', 'done', 'error'].includes(event)) {
+          yield { event, data: JSON.parse(data.join('\n')) } as AskStreamEvent
+        }
       }
-      yield { event, data: JSON.parse(data) } as AskStreamEvent
     }
+  } finally {
+    await reader.cancel().catch(() => undefined)
+    reader.releaseLock()
   }
 }

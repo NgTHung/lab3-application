@@ -317,9 +317,11 @@
             "type": "integer",
             "enum": [
               1,
-              -1
+              -1,
+              0
             ],
-            "title": "Rating"
+            "title": "Rating",
+            "description": "1 is helpful, -1 is not helpful, 0 withdraws the vote."
           },
           "comment": {
             "anyOf": [
@@ -341,6 +343,20 @@
                 "type": "null"
               }
             ]
+          },
+          "feedback_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Id",
+            "description": "Stable answer ID. The latest event for this ID is the current vote."
           }
         },
         "type": "object",

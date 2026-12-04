@@ -17,3 +17,6 @@ backend/eval/results/
 # Frontend
 node_modules/
 frontend/dist/
+
+# Internal docs (use for Claude and indi research)
+internal-docs/

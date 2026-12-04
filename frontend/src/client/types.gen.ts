@@ -91,13 +91,21 @@ export type FeedbackRequest = {
     answer: string;
     /**
      * Rating
+     *
+     * 1 is helpful, -1 is not helpful, 0 withdraws the vote.
      */
-    rating: 1 | -1;
+    rating: 1 | -1 | 0;
     /**
      * Comment
      */
     comment?: string | null;
     meta?: Meta | null;
+    /**
+     * Feedback Id
+     *
+     * Stable answer ID. The latest event for this ID is the current vote.
+     */
+    feedback_id?: string | null;
 };
 
 /**
