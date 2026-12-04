@@ -96,7 +96,7 @@ export function Sources({ nodes, citations, selection, onClose, onPdf, onList, o
     {!mobile && <div className="pane-heading"><h2 tabIndex={-1}>Nguồn trong sổ tay</h2>
       <button className="icon-button" aria-label="Đóng ngăn nguồn" onClick={onClose}><Icon name="close" /></button></div>}
     <div className="source-tabs" aria-label="Nội dung nguồn">
-      <button aria-pressed={!citation} onClick={onList}>Nguồn đã dùng ({nodes.length})</button>
+      <button aria-pressed={!citation} onClick={onList}>Nguồn đã dùng{nodes.length > 0 && ` (${nodes.length})`}</button>
       <button aria-pressed={Boolean(citation)} disabled={!citation && !citations.length}
         onClick={() => { if (citations[0]) onPdf(citations[0]) }}>Trang PDF</button>
     </div>
@@ -106,7 +106,10 @@ export function Sources({ nodes, citations, selection, onClose, onPdf, onList, o
       {citation.quote && <blockquote>{citation.quote}</blockquote>}
       {!mobile && <iframe title={`Sổ tay Sinh viên, trang ${citation.page}`} src={pdfLink(citation)} />}
     </div> : <div className="source-list">
-      {!nodes.length && <p className="muted">Nguồn sẽ xuất hiện khi tìm thấy đoạn liên quan.</p>}
+      {!nodes.length && <div className="source-empty">
+        <span><Icon name="book" size={24} /></span>
+        <p>Nguồn sẽ hiện ở đây khi bạn đặt câu hỏi.</p>
+      </div>}
       {nodes.map((node, index) => {
         const selected = node.node_id === selection.nodeId
         if (index >= 3 && !showAll && !selected) return null

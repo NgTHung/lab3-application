@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { AskRequest, AskResponse, Citation, RetrievedNode } from './client'
 import { healthOptions } from './client/@tanstack/react-query.gen'
 import { askStream } from './lib/askStream'
-import { AnswerFeedback, AnswerText } from './Answer'
+import { AnswerFeedback, AnswerText, type FeedbackRating } from './Answer'
 import Compare from './Compare'
 import { Icon } from './Icons'
 import { Dialog, handbook, Sources, SourceTree, type SourceSelection } from './Sources'
@@ -15,9 +15,11 @@ const suggestions = [
   ['Rèn luyện', 'Điểm rèn luyện được đánh giá theo những tiêu chí nào?'],
   ['Học bổng', 'Điều kiện xét học bổng khuyến khích học tập?'],
   ['Ký túc xá', 'Sinh viên ngoại trú cần khai báo gì?'],
+  ['Tổng hợp', 'Tóm tắt các hình thức kỷ luật sinh viên'],
 ]
+const desktopQuery = '(min-width: 1280px)'
 const historyKey = 'sotay-qa.history'
-type HistoryEntry = { id: string; request: AskRequest; result: AskResponse }
+type HistoryEntry = { id: string; request: AskRequest; result: AskResponse; rating?: FeedbackRating }
 type Turn = { id: string; request: AskRequest; sources: RetrievedNode[]; text: string; result?: AskResponse;
   status: 'searching' | 'writing' | 'complete' | 'stopped' | 'error'; error?: string }
 
@@ -31,9 +33,9 @@ function readHistory(): HistoryEntry[] {
 }
 
 function useDesktop() {
-  const [desktop, setDesktop] = useState(() => matchMedia('(min-width: 1024px)').matches)
+  const [desktop, setDesktop] = useState(() => matchMedia(desktopQuery).matches)
   useEffect(() => {
-    const media = matchMedia('(min-width: 1024px)')
+    const media = matchMedia(desktopQuery)
     const update = () => setDesktop(media.matches)
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
@@ -55,6 +57,7 @@ export default function App() {
   const [budget, setBudget] = useState(3000)
   const [turn, setTurn] = useState<Turn | null>(null)
   const [selection, setSelection] = useState<SourceSelection | null>(null)
+  const [showEmptySources, setShowEmptySources] = useState(true)
   const [tree, setTree] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [hiddenDetails, setHiddenDetails] = useState(false)
@@ -112,8 +115,11 @@ export default function App() {
   }, [turn])
 
   function closeSources() {
+    if (!selection) setShowEmptySources(false)
     setSelection(null)
-    sourceTrigger.current?.focus()
+    const trigger = sourceTrigger.current
+    if (trigger?.isConnected) trigger.focus()
+    else textarea.current?.focus()
   }
 
   function openSources(next: SourceSelection = {}) {
@@ -131,11 +137,22 @@ export default function App() {
   function newQuestion() {
     cancelRequest()
     setTurn(null)
+    setShowEmptySources(true)
     setSelection(null)
+    setTree(null)
     setQuestion('')
     setNotice('')
     setMobileHistory(false)
-    window.requestAnimationFrame(() => textarea.current?.focus())
+    window.requestAnimationFrame(() => {
+      scroll.current?.scrollTo(0, 0)
+      textarea.current?.focus()
+    })
+  }
+
+  function clearHistory() {
+    setHistory([])
+    setDialog(null)
+    newQuestion()
   }
 
   function restore(entry: HistoryEntry) {
@@ -201,6 +218,12 @@ export default function App() {
     setTurn((current) => current && { ...current, status: 'stopped' })
   }
 
+  function submitQuestion(value: string) {
+    const text = value.trim()
+    if (!text || value.length > 500 || busy) return
+    void run({ question: text, mode: advanced ? mode : 'raptor', budget_tokens: advanced ? budget : 3000 })
+  }
+
   function selectPdf(citation: Citation) {
     openSources({ citation })
   }
@@ -214,9 +237,13 @@ export default function App() {
     {!!history.length && <button className="button text-button clear-history" onClick={() => setDialog('clear')}>Xóa lịch sử</button>}
   </>
 
-  const sourceContent = selection && <Sources nodes={sources} citations={citations} selection={selection}
-    onClose={closeSources} onPdf={selectPdf} onList={() => setSelection({ nodeId: selection.nodeId })}
+  const visibleSelection = selection ?? (desktop && showEmptySources && (!turn || turn.status === 'searching') ? {} : null)
+  const sourceContent = visibleSelection && <Sources nodes={sources} citations={citations} selection={visibleSelection}
+    onClose={closeSources} onPdf={selectPdf} onList={() => {
+      if (selection?.citation) setSelection({ nodeId: selection.nodeId })
+    }}
     onTree={setTree} advanced={advanced} mobile={!desktop} />
+  const disclaimer = <p className="disclaimer">Câu trả lời do AI tạo và có thể sai. Hãy kiểm tra trang gốc trước khi nộp đơn hay ra quyết định.</p>
 
   return <div className="app">
     <header className="app-header">
@@ -224,7 +251,7 @@ export default function App() {
         <button className="icon-button" aria-label="Lịch sử" aria-expanded={desktop ? historyOpen : mobileHistory}
           onClick={() => desktop ? setHistoryOpen((open) => !open) : setMobileHistory(true)}><Icon name="menu" /></button>}
       <span className="brand"><span className="brand-mark"><Icon name={page === 'compare' ? 'compare' : 'book'} size={18} /></span>
-        {page === 'compare' ? 'So sánh' : 'Sổ tay SV Hỏi đáp'}</span>
+        {page === 'compare' ? 'So sánh' : <span>Sổ tay SV<span className="brand-suffix"> Hỏi đáp</span></span>}</span>
       <div className="header-end">
         {health.data?.mock && <span className="mock-tag">Dữ liệu mẫu</span>}
         <span role="status" aria-label={`Hệ thống: ${status}`} className={`health ${offline ? 'offline' : degraded ? 'degraded' : health.data ? 'ready' : ''}`}>
@@ -252,9 +279,10 @@ export default function App() {
               <h1 className="hello">Bạn muốn tìm gì trong Sổ tay Sinh viên?</h1>
               <p className="intro">Trả lời dựa trên Sổ tay Sinh viên 2023–2024, có dẫn trang để bạn kiểm tra.</p>
               <div className="suggestions">{suggestions.map(([topic, suggestion]) => <button className="suggestion" key={suggestion}
-                onClick={() => { setQuestion(suggestion); textarea.current?.focus() }}>
+                onClick={() => submitQuestion(suggestion)}>
                 <span><span className="topic">{topic}</span><span>{suggestion}</span></span><Icon name="diagonal" size={18} />
               </button>)}</div>
+              {disclaimer}
             </> : <>
               <h1 className="visually-hidden">Hỏi đáp Sổ tay Sinh viên</h1>
               <div className="question-bubble">{turn.request.question}</div>
@@ -295,23 +323,28 @@ export default function App() {
                 </article>}
                 {result && <div className="result-footer">
                   <p className={`meta${advanced ? ' technical' : ''}`}>Trả lời trong {new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(result.meta.latency_ms / 1000)} giây
+                    {!!sources.length && ` · ${sources.length} nguồn`}
                     {advanced && ` · ${result.meta.mode} · ${result.meta.model} · ${result.meta.context_tokens}/${result.meta.budget_tokens} token · index ${result.meta.index_version}`}</p>
-                  <AnswerFeedback key={turn.id} question={turn.request.question} result={result} />
+                  <AnswerFeedback key={turn.id} id={turn.id} question={turn.request.question} result={result}
+                    rating={history.find((entry) => entry.id === turn.id)?.rating ?? 0}
+                    onRatingChange={(rating) => setHistory((items) => items.map((entry) =>
+                      entry.id === turn.id ? { ...entry, rating } : entry))} />
                 </div>}
               </section>
             </>}
           </div>
         </div>
         <div className="composer-wrap">
-          {!!sources.length && !result?.refused && <button className="source-toggle button outline" onClick={() => openSources()}>
-            <Icon name="book" size={18} /> Nguồn trong sổ tay · {sources.length}
+          {!!sources.length && !result?.refused && !(desktop && visibleSelection) && <button className="source-toggle" onClick={() => openSources()}>
+            <Icon name="book" size={18} /> <span>Nguồn trong sổ tay <span className="muted">· {sources.length}</span></span>
+            <span className="source-toggle-chevron"><Icon name="down" size={16} /></span>
           </button>}
           {notice && <p className="notice" role="status">{notice}</p>}
           <form className={`composer${invalid ? ' invalid' : ''}`} onSubmit={(event) => {
             event.preventDefault()
-            if (question.trim() && !invalid && !busy) void run({ question: question.trim(), mode: advanced ? mode : 'raptor', budget_tokens: advanced ? budget : 3000 })
+            submitQuestion(question)
           }}>
-            <textarea ref={textarea} rows={2} aria-label="Câu hỏi của bạn" placeholder="Nhập câu hỏi về Sổ tay Sinh viên…"
+            <textarea ref={textarea} rows={1} aria-label="Câu hỏi của bạn" placeholder="Ví dụ: Điều kiện để được hoãn thi là gì?"
               aria-invalid={invalid} aria-describedby={invalid ? 'question-error' : undefined}
               value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -333,15 +366,15 @@ export default function App() {
               <button className="text-button settings" type="button" aria-expanded={advanced} onClick={() => setAdvanced((open) => !open)}>
                 <Icon name="sliders" size={16} /> Chế độ nâng cao
               </button>
-              <span className={invalid ? 'error-text' : 'muted'}>{question.length}/500</span>
-              {busy ? <button type="button" className="button outline" onClick={stop}>Dừng <Icon name="stop" size={16} /></button> :
-                <button className="button primary" disabled={!question.trim() || invalid}>Hỏi <Icon name="up" size={18} /></button>}
+              {question.length > 0 && <span className={invalid ? 'error-text' : 'muted'}>{question.length}/500</span>}
+              {busy ? <button type="button" className="button send stop" onClick={stop}>Dừng <Icon name="stop" size={16} /></button> :
+                <button className="button primary send" disabled={!question.trim() || invalid}>Hỏi <Icon name="up" size={18} /></button>}
             </div>
           </form>
-          <p className="disclaimer">Câu trả lời có thể sai. Hãy đối chiếu trang gốc trước khi áp dụng.</p>
+          {turn && disclaimer}
         </div>
       </main>
-      {desktop && selection && <aside className="sources-pane" aria-label="Nguồn trong sổ tay" onKeyDown={(event) => {
+      {desktop && visibleSelection && <aside className="sources-pane" aria-label="Nguồn trong sổ tay" onKeyDown={(event) => {
         if (event.key === 'Escape') closeSources()
       }}>{sourceContent}</aside>}
     </div>}
@@ -355,7 +388,7 @@ export default function App() {
     {dialog === 'clear' && <Dialog title="Xóa lịch sử?" onClose={() => setDialog(null)}>
       <div className="dialog-body"><p>Các câu hỏi đã lưu trên trình duyệt này sẽ bị xóa.</p>
         <div className="actions"><button className="button outline" onClick={() => setDialog(null)}>Hủy</button>
-          <button className="button danger" onClick={() => { setHistory([]); setDialog(null) }}>Xóa lịch sử</button></div></div>
+          <button className="button danger" onClick={clearHistory}>Xóa lịch sử</button></div></div>
     </Dialog>}
   </div>
 }

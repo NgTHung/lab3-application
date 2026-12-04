@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
@@ -19,31 +19,52 @@ export function AnswerText({ text, sources, active, onSource }: {
   })}</div>
 }
 
-export function AnswerFeedback({ question, result }: { question: string; result: AskResponse }) {
+export type FeedbackRating = 1 | -1 | 0
+
+export function AnswerFeedback({ id, question, result, rating, onRatingChange }: {
+  id: string
+  question: string
+  result: AskResponse
+  rating: FeedbackRating
+  onRatingChange: (rating: FeedbackRating) => void
+}) {
   const [comment, setComment] = useState('')
   const [showComment, setShowComment] = useState(false)
+  const mutationKey = ['answer-feedback', id]
+  const pending = useIsMutating({ mutationKey }) > 0
   const vote = useMutation({
-    mutationFn: ({ rating, note }: { rating: 1 | -1; note?: string }) => feedback({
-      body: { question, answer: result.answer, rating, comment: note, meta: result.meta },
+    mutationKey,
+    mutationFn: ({ rating, note }: { rating: FeedbackRating; note?: string }) => feedback({
+      body: { feedback_id: id, question, answer: result.answer, rating, comment: note, meta: result.meta },
       throwOnError: true,
     }),
+    onSuccess: (_, { rating, note }) => {
+      onRatingChange(rating)
+      setShowComment(rating === -1 && note === undefined)
+      setComment('')
+    },
   })
+
+  function toggleRating(value: 1 | -1) {
+    if (!pending && !vote.isPending) vote.mutate({ rating: rating === value ? 0 : value })
+  }
 
   return <div className="feedback">
     <span>Câu trả lời có hữu ích không?</span>
-    <button className="icon-button vote" aria-label="Hữu ích" aria-pressed={vote.isSuccess && vote.variables.rating === 1}
-      disabled={vote.isPending || vote.isSuccess} onClick={() => vote.mutate({ rating: 1 })}><Icon name="thumbs" size={16} /></button>
-    <button className="icon-button vote downvote" aria-label="Không hữu ích" aria-pressed={vote.isSuccess && vote.variables.rating === -1}
-      disabled={vote.isPending || vote.isSuccess} onClick={() => setShowComment(true)}><Icon name="thumbs" size={16} /></button>
-    {vote.isSuccess && <span role="status" className="thanks">Cảm ơn bạn đã góp ý!</span>}
+    <button className="icon-button vote" aria-label="Hữu ích" aria-pressed={rating === 1}
+      disabled={pending} onClick={() => toggleRating(1)}><Icon name="thumbs" size={16} /></button>
+    <button className="icon-button vote downvote" aria-label="Không hữu ích" aria-pressed={rating === -1}
+      disabled={pending} onClick={() => toggleRating(-1)}><Icon name="thumbs" size={16} /></button>
+    {vote.isSuccess && <span role="status" className="thanks">{rating === 0 ? 'Đã rút đánh giá.' : 'Cảm ơn bạn đã góp ý!'}</span>}
     {vote.isError && <span role="alert" className="error-text">Chưa gửi được phản hồi. Vui lòng thử lại.</span>}
-    {showComment && !vote.isSuccess && <form className="feedback-form" onSubmit={(event) => {
+    {showComment && rating === -1 && <form className="feedback-form" onSubmit={(event) => {
       event.preventDefault()
-      vote.mutate({ rating: -1, note: comment.trim() || undefined })
+      const note = comment.trim()
+      if (note && !pending && !vote.isPending) vote.mutate({ rating: -1, note })
     }}>
       <textarea aria-label="Góp ý" placeholder="Bạn muốn câu trả lời cải thiện điều gì?" value={comment} maxLength={2000} onChange={(event) => setComment(event.target.value)} />
-      <div className="actions"><button type="button" className="button" onClick={() => setShowComment(false)}>Hủy</button>
-        <button className="button primary" disabled={vote.isPending}>Gửi góp ý</button></div>
+      <div className="actions"><button type="button" className="button" onClick={() => setShowComment(false)}>Bỏ qua</button>
+        <button className="button primary" disabled={pending || !comment.trim()}>Gửi góp ý</button></div>
     </form>}
   </div>
 }

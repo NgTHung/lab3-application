@@ -56,8 +56,9 @@ export default function Compare({ initialQuestion }: { initialQuestion: string }
       if (!input.trim() || input.length > 500 || comparison.isPending || vote.isPending) return
       vote.reset()
       comparison.mutate(input.trim())
+      setInput('')
     }}>
-      <textarea aria-label="Câu hỏi để so sánh" placeholder="Nhập câu hỏi để so sánh hai chế độ" value={input}
+      <textarea rows={1} aria-label="Câu hỏi để so sánh" placeholder="Nhập câu hỏi để so sánh hai chế độ" value={input}
         onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault()

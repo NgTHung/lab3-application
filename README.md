@@ -54,7 +54,7 @@ On Windows, set `$env:PYTHONUTF8=1` if the console fails to print Vietnamese tex
 | POST | `/api/ask` | `AskRequest` -> `AskResponse` |
 | POST | `/api/ask/stream` | SSE: `retrieved` -> `token`* -> `done` (full `AskResponse`) or `error` |
 | GET | `/api/nodes/{id}` | node text, children, pages |
-| POST | `/api/feedback` | appends to `backend/data/feedback.jsonl` |
+| POST | `/api/feedback` | Appends to `backend/data/feedback.jsonl`. Use the last entry per `feedback_id` as the current vote. Rating `0` withdraws it. |
 | GET | `/static/sotay.pdf#page=N` | citation links use `citation.pdf_page` |
 
 Interactive docs: http://localhost:8000/docs

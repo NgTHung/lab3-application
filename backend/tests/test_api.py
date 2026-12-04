@@ -81,3 +81,16 @@ def test_feedback_written(client, tmp_path):
     r = client.post("/api/feedback", json={"question": "q", "answer": "a", "rating": 1})
     assert r.json() == {"ok": True}
     assert (tmp_path / "feedback.jsonl").read_text(encoding="utf-8").strip()
+
+
+def test_feedback_can_be_changed_and_withdrawn(client, tmp_path):
+    body = {"question": "q", "answer": "a", "feedback_id": "answer-1"}
+    for rating in (1, -1, 0):
+        assert client.post("/api/feedback", json={**body, "rating": rating}).status_code == 200
+
+    assert client.post("/api/feedback", json={"question": "q", "answer": "a", "rating": 0}).status_code == 422
+    lines = (tmp_path / "feedback.jsonl").read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines]
+    assert [(record["feedback_id"], record["rating"]) for record in records] == [
+        ("answer-1", 1), ("answer-1", -1), ("answer-1", 0),
+    ]

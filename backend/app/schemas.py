@@ -6,7 +6,7 @@ and `npm run gen` in frontend/, and reviewed by the frontend owner.
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Mode = Literal["raptor", "flat", "bm25", "hybrid"]
 
@@ -71,9 +71,17 @@ class NodeDetail(BaseModel):
 class FeedbackRequest(BaseModel):
     question: str
     answer: str
-    rating: Literal[1, -1]
+    rating: Literal[1, -1, 0] = Field(description="1 is helpful, -1 is not helpful, 0 withdraws the vote.")
     comment: str | None = None
     meta: Meta | None = None
+    feedback_id: str | None = Field(default=None, min_length=1, max_length=128,
+                                    description="Stable answer ID. The latest event for this ID is the current vote.")
+
+    @model_validator(mode="after")
+    def require_id_for_withdrawal(self) -> "FeedbackRequest":
+        if self.rating == 0 and not self.feedback_id:
+            raise ValueError("feedback_id is required when withdrawing a vote")
+        return self
 
 
 class FeedbackResponse(BaseModel):
