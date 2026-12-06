@@ -15,6 +15,8 @@ dependencies = [
 # Needed to serve real answers (query embedding) and to build the index.
 ml = [
     "sentence-transformers>=6.3",
+    # Listed directly so [tool.uv.sources] below applies (uv ignores sources for transitive deps).
+    "torch>=2.15",
     "tiktoken>=0.14",
 ]
 # Needed only for the offline indexing scripts.
@@ -34,3 +36,13 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+# On Linux (the Docker image), take torch from the CPU-only index. The PyPI wheel
+# bundles CUDA and adds several GB to the image. Windows and macOS keep PyPI torch.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

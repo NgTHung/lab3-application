@@ -88,6 +88,40 @@ cd frontend; npm run build      # backend serves frontend/dist at /
 cd ../backend; uv run uvicorn app.main:app --port 8000
 ```
 
+## Hosting (Hugging Face Space)
+
+The root `Dockerfile` builds one image: the frontend is built in a Node stage, and
+the backend serves it together with `/api` and the PDF. The `bge-m3` weights are
+downloaded at build time, so the container needs about 3 GB of RAM and no network
+access to the Hugging Face Hub at runtime. Torch comes from the CPU-only index on
+Linux (`[tool.uv.sources]` in `backend/pyproject.toml`).
+
+A free Hugging Face Docker Space (2 vCPU, 16 GB RAM) is enough. The index and the PDF
+are gitignored, so `deploy/push_space.py` uploads them with the code:
+
+```powershell
+# once: create a write token at https://huggingface.co/settings/tokens
+uvx --from huggingface_hub hf auth login
+
+# build the index first (see Real pipeline), then from the repo root:
+uv run --no-project --with huggingface_hub python deploy/push_space.py --space USER/NAME --dry-run
+$env:LLM_API_KEY = "..."
+uv run --no-project --with huggingface_hub python deploy/push_space.py --space USER/NAME --set-secret
+```
+
+Add `--private` to keep the Space (and the handbook PDF) private. To use a model other
+than the default, set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_PROVIDER` as variables in
+the Space settings. The first build takes about 10 minutes. When it is done,
+`/api/health` should report `"index_loaded": true` and `"mock": false`.
+
+Notes:
+
+- The Space disk is reset on every restart, so `/api/feedback` entries do not persist.
+- A free Space sleeps after 48 hours without visitors. The next request waits for
+  the container to start and load the embedder, about a minute. Open it before a demo.
+- The same image runs on any Docker host with at least 3 GB of RAM. Pass the `LLM_*`
+  variables with `-e` and set `PORT` if the host does not use 7860.
+
 ## Switching the LLM
 
 Any OpenAI-compatible endpoint works through `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`).
