@@ -1,11 +1,9 @@
 # One container: FastAPI serves /api, the PDF at /static and the built SPA at /.
-# Built for a Hugging Face Docker Space (port 7860, uid 1000), but runs anywhere;
-# set PORT to change the port.
+# Listens on $PORT (default 7860) as uid 1000. Run it with docker-compose.yml.
 #
 # The build context must contain the gitignored data:
 #   backend/index/              (from `indexing.build_tree`)
 #   backend/data/raw/sotay.pdf  (citation links)
-# deploy/push_space.py uploads both along with the code.
 
 # ---- frontend ----
 FROM node:22-slim AS web

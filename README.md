@@ -88,39 +88,62 @@ cd frontend; npm run build      # backend serves frontend/dist at /
 cd ../backend; uv run uvicorn app.main:app --port 8000
 ```
 
-## Hosting (Hugging Face Space)
+## Hosting (own server, Docker)
 
 The root `Dockerfile` builds one image: the frontend is built in a Node stage, and
 the backend serves it together with `/api` and the PDF. The `bge-m3` weights are
-downloaded at build time, so the container needs about 3 GB of RAM and no network
-access to the Hugging Face Hub at runtime. Torch comes from the CPU-only index on
-Linux (`[tool.uv.sources]` in `backend/pyproject.toml`).
+downloaded at build time, so the running container needs no access to the Hugging Face
+Hub. Torch comes from the CPU-only index on Linux (`[tool.uv.sources]` in
+`backend/pyproject.toml`). `docker-compose.yml` runs the image, plus an optional
+Cloudflare Tunnel for HTTPS.
 
-A free Hugging Face Docker Space (2 vCPU, 16 GB RAM) is enough. The index and the PDF
-are gitignored, so `deploy/push_space.py` uploads them with the code:
+Measured on an i7-12700H: about 2 GB of RAM after the first question, 15-30 s to start,
+100-250 ms of CPU per question to embed it. The LLM call takes most of the time. Plan for
+4-5 GB of disk for the image.
+
+**1. Server setup (once).** Linux with Docker Engine and the compose plugin
+(`curl -fsSL https://get.docker.com | sh`). Clone the repo and check out this branch.
+
+**2. Copy the gitignored data** from the machine that built the index (PowerShell, OpenSSH):
 
 ```powershell
-# once: create a write token at https://huggingface.co/settings/tokens
-uvx --from huggingface_hub hf auth login
-
-# build the index first (see Real pipeline), then from the repo root:
-uv run --no-project --with huggingface_hub python deploy/push_space.py --space USER/NAME --dry-run
-$env:LLM_API_KEY = "..."
-uv run --no-project --with huggingface_hub python deploy/push_space.py --space USER/NAME --set-secret
+ssh USER@SERVER "mkdir -p ~/lab3-application/backend/data/raw"
+scp -r backend/index USER@SERVER:~/lab3-application/backend/
+scp backend/data/raw/sotay.pdf USER@SERVER:~/lab3-application/backend/data/raw/
 ```
 
-Add `--private` to keep the Space (and the handbook PDF) private. To use a model other
-than the default, set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_PROVIDER` as variables in
-the Space settings. The first build takes about 10 minutes. When it is done,
-`/api/health` should report `"index_loaded": true` and `"mock": false`.
+**3. Configure and start**, on the server:
 
-Notes:
+```bash
+cd ~/lab3-application
+cp backend/.env.example backend/.env    # set LLM_API_KEY; MOCK is forced to false by compose
+docker compose up -d --build            # first build ~10-15 min, downloads ~3 GB
+docker compose logs -f app              # wait for "Loaded index ..."
+curl localhost:7860/api/health          # "index_loaded": true, "mock": false
+```
 
-- The Space disk is reset on every restart, so `/api/feedback` entries do not persist.
-- A free Space sleeps after 48 hours without visitors. The next request waits for
-  the container to start and load the embedder, about a minute. Open it before a demo.
-- The same image runs on any Docker host with at least 3 GB of RAM. Pass the `LLM_*`
-  variables with `-e` and set `PORT` if the host does not use 7860.
+The app is now at `http://SERVER:7860`.
+
+**4. HTTPS with Cloudflare Tunnel** (no open ports, works behind NAT). Pick one:
+
+- *Quick tunnel, no account:* `docker compose --profile quick-tunnel up -d`, then
+  `docker compose logs quick-tunnel` prints a `https://*.trycloudflare.com` URL.
+  The URL changes every time the container restarts.
+- *Named tunnel, stable URL on your own domain* (the domain must use Cloudflare DNS):
+  in the Cloudflare dashboard, Zero Trust > Networks > Tunnels, create a tunnel, add a
+  public hostname with service `http://app:7860`, and copy the token. Put
+  `TUNNEL_TOKEN=...` in `./.env` (next to `docker-compose.yml`, gitignored), then
+  `docker compose --profile tunnel up -d`.
+
+With a tunnel, add `APP_BIND=127.0.0.1` to `./.env` so port 7860 is not reachable from the LAN.
+
+**Updating:** `git pull && docker compose up -d --build`. After rebuilding the index, copy
+`backend/index` again (step 2) before rebuilding.
+
+**Feedback** is stored in the `appdata` volume and survives rebuilds. The volume also holds
+the PDF, copied from the image on first start; after replacing the PDF, run
+`docker compose down && docker volume rm lab3-application_appdata` before starting again.
+Export feedback with `docker compose cp app:/home/user/app/backend/data/feedback.jsonl .`
 
 ## Switching the LLM
 
