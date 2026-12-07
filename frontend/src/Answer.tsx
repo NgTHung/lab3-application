@@ -1,5 +1,5 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Markdown, { type Components, type Options } from 'react-markdown'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema, type Options as SanitizeOptions } from 'rehype-sanitize'
@@ -36,35 +36,45 @@ export function AnswerText({ text, sources, active, onSource }: {
   active: boolean
   onSource: (nodeId: string) => void
 }) {
-  const markdown = prepareMarkdown(text)
+  // While streaming, the whole answer is parsed again for every chunk. A deferred
+  // value lets React drop the in-between chunks when parsing can't keep up and
+  // render every chunk when it can. The memo below keeps the urgent render, which
+  // still sees the old text, from parsing it a second time.
+  const deferredText = useDeferredValue(text)
+  const markdown = useMemo(() => prepareMarkdown(deferredText), [deferredText])
   const math = useMathPlugin(markdown)
-  const components: Components = {
-    // Answer headings rank below the page and section headings.
-    h1: 'h3',
-    h2: 'h3',
-    a: ({ node, href, title, children }) => {
-      const number = citationNumber(href)
-      if (number === null) {
-        // The "↩" link back from a footnote has nowhere useful to go.
-        if (node?.properties.dataFootnoteBackref !== undefined) return null
-        // No href: the link had no URL, or react-markdown removed an unsafe one.
-        // "#…" links would change the app's hash route, so they stay plain text.
-        if (!href || href.startsWith('#')) return <>{children}</>
-        return <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
-      }
-      const source = sources[Number(number) - 1]
-      if (!active || !source) return <span className="cite pending">{number}</span>
-      return <button className="cite" onClick={() => onSource(source.node_id)}
-        aria-label={`Nguồn ${number}: ${source.section}, trang ${source.pages.join(', ')}`}>{number}</button>
-    },
-    // Wide tables scroll sideways instead of stretching the answer.
-    table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
-  }
-  return <div className="answer-text">
-    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={math ? [...rehypePlugins, math] : rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
+  // The parent passes a new onSource on every render; reading it through a ref
+  // keeps it out of the memo.
+  const onSourceRef = useRef(onSource)
+  useLayoutEffect(() => { onSourceRef.current = onSource })
+  const content = useMemo(() => {
+    const components: Components = {
+      // Answer headings rank below the page and section headings.
+      h1: 'h3',
+      h2: 'h3',
+      a: ({ node, href, title, children }) => {
+        const number = citationNumber(href)
+        if (number === null) {
+          // The "↩" link back from a footnote has nowhere useful to go.
+          if (node?.properties.dataFootnoteBackref !== undefined) return null
+          // No href: the link had no URL, or react-markdown removed an unsafe one.
+          // "#…" links would change the app's hash route, so they stay plain text.
+          if (!href || href.startsWith('#')) return <>{children}</>
+          return <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+        }
+        const source = sources[Number(number) - 1]
+        if (!active || !source) return <span className="cite pending">{number}</span>
+        return <button className="cite" onClick={() => onSourceRef.current(source.node_id)}
+          aria-label={`Nguồn ${number}: ${source.section}, trang ${source.pages.join(', ')}`}>{number}</button>
+      },
+      // Wide tables scroll sideways instead of stretching the answer.
+      table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
+    }
+    return <Markdown remarkPlugins={remarkPlugins} rehypePlugins={math ? [...rehypePlugins, math] : rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
       components={components}
       disallowedElements={['img', 'picture']}>{markdown}</Markdown>
-  </div>
+  }, [markdown, math, sources, active])
+  return <div className="answer-text">{content}</div>
 }
 
 export type FeedbackRating = 1 | -1 | 0

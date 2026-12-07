@@ -16,7 +16,7 @@ Trạng thái được đối chiếu với `master` tại commit `b24cf00` (PR 
 
 Lưu ý cho mục 3: `field-sizing` chưa được Firefox hỗ trợ, trên trình duyệt đó ô nhập vẫn giữ chiều cao 1 dòng. Nếu cần hỗ trợ Firefox thì thêm cách tự tính chiều cao bằng JS (`scrollHeight`).
 
-Lưu ý cho mục 6: khi đang stream, `**` hay `$$` chưa đóng hiện tạm dạng ký tự cho tới khi dấu đóng tới, giao diện không vỡ. Công thức `$` đơn bắt đầu bằng chữ số (`$5x$`) sẽ hiện dạng chữ vì bị hiểu là tiền; viết `\(5x\)` hoặc `$$5x$$` thì vẫn render. KaTeX (JS khoảng 79 kB gzip, CSS và font) chỉ được tải khi câu trả lời có công thức; trong lúc tải, công thức hiện dạng mã TeX. Bundle chính tăng từ khoảng 92 kB lên 195 kB gzip, chủ yếu do bộ parse markdown và HTML.
+Lưu ý cho mục 6: khi đang stream, `**` hay `$$` chưa đóng hiện tạm dạng ký tự cho tới khi dấu đóng tới, giao diện không vỡ. Công thức `$` đơn bắt đầu bằng chữ số (`$5x$`) sẽ hiện dạng chữ vì bị hiểu là tiền; viết `\(5x\)` hoặc `$$5x$$` thì vẫn render. KaTeX (JS khoảng 79 kB gzip, CSS và font) chỉ được tải khi câu trả lời có công thức; trong lúc tải, công thức hiện dạng mã TeX. Bundle chính tăng từ khoảng 92 kB lên 195 kB gzip, chủ yếu do bộ parse markdown và HTML. Khi stream, câu trả lời được render qua `useDeferredValue`: máy kịp thì render mọi chunk, máy không kịp thì React bỏ các chunk ở giữa và render bản mới nhất. Mỗi lần parse vẫn chạy liền một mạch, nên với câu trả lời rất dài trên máy chậm, mỗi lần cập nhật vẫn có thể khựng một chút.
 
 ## Cần chỉnh
 
