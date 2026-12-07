@@ -94,3 +94,21 @@ def test_feedback_can_be_changed_and_withdrawn(client, tmp_path):
     assert [(record["feedback_id"], record["rating"]) for record in records] == [
         ("answer-1", 1), ("answer-1", -1), ("answer-1", 0),
     ]
+
+
+def test_ask_accepts_history(client):
+    history = [{"question": "Điều kiện hoãn thi?", "answer": "Ốm đau [1]."}]
+    body = client.post("/api/ask", json={"question": "Hạn nộp đơn?", "history": history}).json()
+    assert body["meta"]["history_turns"] == 1
+
+
+def test_history_validation(client):
+    too_many = [{"question": "q", "answer": "a"}] * 21
+    assert client.post("/api/ask", json={"question": "x", "history": too_many}).status_code == 422
+    empty_question = [{"question": "", "answer": "a"}]
+    assert client.post("/api/ask", json={"question": "x", "history": empty_question}).status_code == 422
+
+
+def test_truncated_flag(client):
+    body = client.post("/api/ask", json={"question": "!truncated"}).json()
+    assert body["meta"]["truncated"] is True

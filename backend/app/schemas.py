@@ -11,10 +11,21 @@ from pydantic import BaseModel, Field, model_validator
 Mode = Literal["raptor", "flat", "bm25", "hybrid"]
 
 
+class ChatTurn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    answer: str = Field(max_length=8000)
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     mode: Mode = "raptor"
     budget_tokens: int = Field(default=3000, ge=200, le=16000)
+    history: list[ChatTurn] = Field(
+        default_factory=list,
+        max_length=20,
+        description="Earlier turns of this chat, oldest first. The server keeps only the most "
+        "recent turns that fit its history limits.",
+    )
 
 
 class Citation(BaseModel):
@@ -41,6 +52,12 @@ class Meta(BaseModel):
     latency_ms: int
     budget_tokens: int
     context_tokens: int
+    request_id: str | None = Field(default=None, description="Matches the line in data/requests.jsonl")
+    truncated: bool = Field(default=False, description="The answer hit the output token limit and was cut off")
+    history_turns: int = Field(default=0, description="Earlier turns actually sent to the model")
+    retrieval_query: str | None = Field(
+        default=None, description="Standalone question used for retrieval when history was given"
+    )
 
 
 class AskResponse(BaseModel):
