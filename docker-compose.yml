@@ -1,0 +1,56 @@
+# Self-hosted deployment: the app, plus an optional Cloudflare Tunnel for HTTPS.
+#
+#   docker compose up -d --build                          # app only, http://SERVER:7860
+#   docker compose --profile tunnel up -d --build         # + named tunnel (TUNNEL_TOKEN in ./.env)
+#   docker compose --profile quick-tunnel up -d --build   # + temporary *.trycloudflare.com URL
+#
+# Needs backend/.env (LLM_API_KEY etc.), backend/index/ and backend/data/raw/sotay.pdf
+# on the server. See README: Hosting.
+
+services:
+  app:
+    build:
+      context: .
+      target: ${BUILD_TARGET:-full}   # "api" = backend only, frontend hosted elsewhere
+    image: sotay-qa:latest
+    restart: unless-stopped
+    env_file: backend/.env
+    environment:
+      MOCK: "false"            # overrides MOCK in backend/.env
+      OMP_NUM_THREADS: "4"     # measured: 4 threads embed as fast as 8, leaves cores free
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-7860}:7860"
+    volumes:
+      # Holds the PDF (copied from the image on first start) and feedback.jsonl,
+      # so feedback survives rebuilds. After replacing the PDF: docker volume rm.
+      - appdata:/home/user/app/backend/data
+    mem_limit: 3g              # measured peak ~2 GB; stops a leak from starving the host
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:7860/api/health'))['index_loaded']"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s        # model load takes 15-30 s
+      retries: 3
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+
+  quick-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [quick-tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://app:7860
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  appdata:

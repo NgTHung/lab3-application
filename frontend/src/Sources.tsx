@@ -4,7 +4,8 @@ import type { Citation, RetrievedNode } from './client'
 import { getNodeOptions } from './client/@tanstack/react-query.gen'
 import { Icon } from './Icons'
 
-export const handbook = '/static/sotay.pdf'
+// The backend serves the PDF; prefix its origin when the frontend is hosted elsewhere.
+export const handbook = `${(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')}/static/sotay.pdf`
 export const pdfLink = (citation: Citation) => `${handbook}#page=${citation.pdf_page}`
 
 export function Dialog({ title, className = '', children, onClose }: {
