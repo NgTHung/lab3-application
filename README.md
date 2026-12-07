@@ -69,6 +69,18 @@ cd frontend; npm run gen                                # -> src/client (typed S
 
 The SSE event types are hand-written in `frontend/src/lib/askStream.ts`, because OpenAPI does not describe them.
 
+**Multi-turn chat.** Send earlier turns of the chat in `AskRequest.history` (oldest first,
+`{question, answer}` each). The server keeps the newest turns that fit `HISTORY_MAX_TURNS`
+(default 4) and `HISTORY_MAX_TOKENS` (default 1500). With history, an extra LLM call first
+rewrites the follow-up into a standalone question for retrieval (`meta.retrieval_query`).
+`CONDENSE_WITH_LLM=false` skips that call and searches with the previous question plus the
+new one, which is faster but retrieves less precisely.
+
+**Cut-off answers.** Thinking tokens count toward `LLM_MAX_TOKENS` (default 2048). If an answer
+hits the limit, `meta.truncated` is true and the answer ends with a note saying it was cut off.
+If the model uses the whole limit on thinking and writes no answer, `/ask` returns 502 and
+`/ask/stream` sends an `error` event.
+
 ## Evaluation
 
 Put the test set in `backend/eval/data/qa.jsonl` using the format in `contracts/qa.example.jsonl`, then:
@@ -163,6 +175,26 @@ a rebuild each time).
 the PDF, copied from the image on first start; after replacing the PDF, run
 `docker compose down && docker volume rm lab3-application_appdata` before starting again.
 Export feedback with `docker compose cp app:/home/user/app/backend/data/feedback.jsonl .`
+Removing the volume also deletes the feedback and the request log, so export them first.
+
+**Slow or failed answers.** Every `/ask` request appends one line to `data/requests.jsonl` in
+the same volume: the question, history size, retrieval query, the time of each step (waiting
+for an LLM slot, rewriting the question, embedding, retrieval, first chunk from the provider,
+first visible token, the whole LLM call), the finish reason, thinking size, and any error.
+`meta.request_id` in each response, also saved with feedback, points to its line. The
+container log prints a one-line summary per request too. To see the slowest requests and
+where their time went:
+
+```bash
+docker compose exec app python -m scripts.request_stats                  # summary + 10 slowest
+docker compose exec app python -m scripts.request_stats --since 2026-12-07
+docker compose exec app python -m scripts.request_stats --id <request_id>
+```
+
+A large `queue` means requests waited for each other: `LLM_CONCURRENCY` (default 15) caps how
+many LLM calls run at once, and each slot is held until its answer finishes streaming. A large gap between `1st chunk`
+and `1st token` is the model thinking. A large `1st chunk` is the provider being slow to start.
+Set `REQUEST_LOG=false` to turn the log off.
 
 ## Switching the LLM
 

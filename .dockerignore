@@ -9,3 +9,4 @@ frontend/dist
 backend/data/processed
 backend/data/feedback.jsonl
 backend/eval/results
+backend/data/requests.jsonl

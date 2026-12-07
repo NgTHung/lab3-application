@@ -11,6 +11,7 @@ __pycache__/
 backend/data/raw/*.pdf
 backend/data/processed/
 backend/data/feedback.jsonl
+backend/data/requests.jsonl
 backend/index/
 backend/eval/results/
 

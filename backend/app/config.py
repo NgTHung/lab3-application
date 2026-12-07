@@ -23,8 +23,9 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "zai-org/GLM-5.3-Flash"
     llm_timeout_s: float = 120.0
-    llm_max_tokens: int = 1024
-    llm_concurrency: int = 1
+    # Thinking tokens count toward this limit, and GLM thinking cannot be turned off.
+    llm_max_tokens: int = 2048
+    llm_concurrency: int = 15
     # Provider-specific extras, e.g. {"chat_template_kwargs": {"enable_thinking": false}}
     llm_extra_body: dict = {}
 
@@ -37,6 +38,16 @@ class Settings(BaseSettings):
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
 
     default_budget_tokens: int = 3000
+
+    # Multi-turn chat: only the newest turns that fit both limits reach the model.
+    history_max_turns: int = 4
+    history_max_tokens: int = 1500
+    # Rewrite a follow-up into a standalone question before retrieval (one extra LLM call).
+    # When false, or when the rewrite fails, retrieval uses the previous question + this one.
+    condense_with_llm: bool = True
+
+    # One JSON line per /ask request in data_dir/requests.jsonl (timings, finish reason, errors).
+    request_log: bool = True
     cors_origins: list[str] = ["http://localhost:5173"]
 
     @property

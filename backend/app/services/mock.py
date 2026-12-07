@@ -2,6 +2,7 @@
 
 Special questions:
   "!refuse"  -> a refusal answer (refused=True, no citations)
+  "!truncated" -> an answer cut off at the output limit (meta.truncated=True)
   "!error"   -> the pipeline raises, so the UI can test its error state
 """
 
@@ -12,7 +13,7 @@ from app.config import Settings
 from app.schemas import AskRequest, AskResponse, HealthResponse, Meta, NodeDetail
 from app.services.index_store import Node
 from app.services.pipeline import BasePipeline, StreamEvent, to_citation, to_retrieved
-from app.services.prompts import REFUSAL
+from app.services.prompts import REFUSAL, TRUNCATION_NOTE
 
 MOCK_NODES = [
     Node(
@@ -101,9 +102,16 @@ class MockPipeline(BasePipeline):
         if req.question.strip() == "!error":
             raise RuntimeError("Mock upstream error (you asked for it with !error)")
         refused = req.question.strip() == "!refuse"
+        truncated = req.question.strip() == "!truncated"
         nodes = MOCK_NODES if req.mode == "raptor" else [n for n in MOCK_NODES if n.layer == 0]
+        if refused:
+            answer = REFUSAL
+        elif truncated:
+            answer = MOCK_ANSWER[: len(MOCK_ANSWER) // 2].rstrip() + TRUNCATION_NOTE
+        else:
+            answer = MOCK_ANSWER
         return AskResponse(
-            answer=REFUSAL if refused else MOCK_ANSWER,
+            answer=answer,
             refused=refused,
             citations=[] if refused else [to_citation(nodes[0]), to_citation(nodes[1])],
             retrieved=[to_retrieved(n, s) for n, s in zip(nodes, MOCK_SCORES)],
@@ -112,6 +120,9 @@ class MockPipeline(BasePipeline):
                 model="mock",
                 index_version="mock",
                 latency_ms=self.settings.mock_delay_ms,
+                request_id="mock",
+                truncated=truncated,
+                history_turns=min(len(req.history), self.settings.history_max_turns),
                 budget_tokens=req.budget_tokens,
                 context_tokens=sum(n.n_tokens for n in nodes),
             ),

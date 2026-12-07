@@ -221,6 +221,15 @@
             "minimum": 200.0,
             "title": "Budget Tokens",
             "default": 3000
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History",
+            "description": "Earlier turns of this chat, oldest first. The server keeps only the most recent turns that fit its history limits."
           }
         },
         "type": "object",
@@ -267,6 +276,27 @@
           "meta"
         ],
         "title": "AskResponse"
+      },
+      "ChatTurn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 8000,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "ChatTurn"
       },
       "Citation": {
         "properties": {
@@ -468,6 +498,42 @@
           "context_tokens": {
             "type": "integer",
             "title": "Context Tokens"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Matches the line in data/requests.jsonl"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "The answer hit the output token limit and was cut off",
+            "default": false
+          },
+          "history_turns": {
+            "type": "integer",
+            "title": "History Turns",
+            "description": "Earlier turns actually sent to the model",
+            "default": 0
+          },
+          "retrieval_query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieval Query",
+            "description": "Standalone question used for retrieval when history was given"
           }
         },
         "type": "object",
