@@ -189,7 +189,7 @@ class Pipeline(BasePipeline):
         return prepared
 
     def _reader_messages(self, req: AskRequest, prep: Prepared, trace: Trace) -> list[dict]:
-        messages = reader_messages(req.question, prep.nodes, prep.history)
+        messages = reader_messages(req.question, prep.nodes, prep.history, brief=self.settings.brief_thinking)
         trace.record["prompt_tokens_est"] = sum(count_tokens(m["content"]) for m in messages)
         return messages
 

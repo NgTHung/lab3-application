@@ -76,6 +76,15 @@ rewrites the follow-up into a standalone question for retrieval (`meta.retrieval
 `CONDENSE_WITH_LLM=false` skips that call and searches with the previous question plus the
 new one, which is faster but retrieves less precisely.
 
+**Thinking length.** `LLM_REASONING_EFFORT` (default `high`) is sent as `reasoning_effort`.
+On Featherless with GLM-5.3-Flash, `high` made the model think on only 5 of 24 test calls, with
+answers as complete as the provider default. `low` turned thinking off completely, with
+slightly shorter answers. The provider default thought on every call, up to about 6500
+characters, which once used up the whole token limit. Leave the variable empty for a provider
+that rejects the field. `BRIEF_THINKING=true` adds a "think briefly" rule to the prompt; on top
+of `high` it made answers as short as with `low`. To compare settings on your own provider:
+`uv run python -m scripts.reasoning_bench --variants none,effort_high,effort_low`.
+
 **Cut-off answers.** Thinking tokens count toward `LLM_MAX_TOKENS` (default 2048). If an answer
 hits the limit, `meta.truncated` is true and the answer ends with a note saying it was cut off.
 If the model uses the whole limit on thinking and writes no answer, `/ask` returns 502 and

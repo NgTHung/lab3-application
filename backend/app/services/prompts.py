@@ -16,6 +16,11 @@ Quy tắc:
 - Nếu ngữ cảnh không chứa câu trả lời, chỉ trả lời đúng một câu: "{REFUSAL}"
 - Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng."""
 
+BRIEF_THINKING_RULE = (
+    "\n- Suy nghĩ thật ngắn gọn trước khi trả lời (think briefly): chỉ xác định đoạn ngữ cảnh "
+    "liên quan rồi trả lời ngay, không phân tích hay kiểm tra lại dài dòng."
+)
+
 CONDENSE_SYSTEM = """Bạn viết lại câu hỏi tiếp nối trong một cuộc hội thoại thành một câu hỏi độc lập, \
 đủ ý để hiểu mà không cần đọc hội thoại. Giữ nguyên ý của người hỏi, bằng tiếng Việt.
 Chỉ trả về đúng một câu hỏi. Không trả lời, không giải thích."""
@@ -51,10 +56,13 @@ def history_messages(history: list[ChatTurn]) -> list[dict]:
     return messages
 
 
-def reader_messages(question: str, nodes: list[Node], history: list[ChatTurn] | None = None) -> list[dict]:
+def reader_messages(
+    question: str, nodes: list[Node], history: list[ChatTurn] | None = None, brief: bool = False
+) -> list[dict]:
     user = f"NGỮ CẢNH:\n{format_context(nodes)}\n\nCÂU HỎI: {question}"
+    system = READER_SYSTEM + BRIEF_THINKING_RULE if brief else READER_SYSTEM
     return [
-        {"role": "system", "content": READER_SYSTEM},
+        {"role": "system", "content": system},
         *history_messages(history or []),
         {"role": "user", "content": user},
     ]

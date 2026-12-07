@@ -290,3 +290,17 @@ def test_llm_complete_stats():
     stats = CallStats()
     assert llm.complete([], stats=stats) == ""
     assert stats.truncated and stats.ended_in_thinking and stats.completion_tokens == 2048
+
+
+def test_reasoning_effort_is_sent_only_when_set():
+    assert LLMClient(Settings(llm_reasoning_effort="high"))._kwargs(None)["reasoning_effort"] == "high"
+    assert "reasoning_effort" not in LLMClient(Settings(llm_reasoning_effort=""))._kwargs(None)
+
+
+def test_brief_thinking_rule_reaches_reader_prompt(store, tmp_path):
+    llm = FakeLLM("Đáp án [1].")
+    Pipeline(Settings(data_dir=tmp_path, brief_thinking=True), store, FakeEmbedder(), llm).answer(AskRequest(question="q"))
+    assert "think briefly" in llm.calls[-1][0]["content"]
+    llm = FakeLLM("Đáp án [1].")
+    Pipeline(Settings(data_dir=tmp_path), store, FakeEmbedder(), llm).answer(AskRequest(question="q"))
+    assert "think briefly" not in llm.calls[-1][0]["content"]
