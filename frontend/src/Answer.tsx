@@ -10,7 +10,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
-import { normalizeMathDelimiters } from './lib/mathDelimiters'
+import { prepareMarkdown } from './lib/prepareMarkdown'
 import { citationNumber, rehypeCitations } from './lib/rehypeCitations'
 
 // remark-breaks keeps single line breaks, as the plain-text answer did.
@@ -27,6 +27,8 @@ const sanitizeSchema: SanitizeOptions = {
   attributes: { ...defaultSchema.attributes, code: [['className', /^language-./, 'math-inline', 'math-display']] },
 }
 const rehypePlugins: Options['rehypePlugins'] = [rehypeRaw, rehypeCitations, [rehypeSanitize, sanitizeSchema], rehypeKatex]
+// rehype-sanitize adds the user-content- prefix to ids itself; doing it here too doubles it.
+const remarkRehypeOptions: Options['remarkRehypeOptions'] = { clobberPrefix: '', footnoteLabel: 'Chú thích' }
 
 // Images are dropped so an answer cannot make the browser load outside URLs.
 export function AnswerText({ text, sources, active, onSource }: {
@@ -39,10 +41,16 @@ export function AnswerText({ text, sources, active, onSource }: {
     // Answer headings rank below the page and section headings.
     h1: 'h3',
     h2: 'h3',
-    a: ({ href, title, children }) => {
+    a: ({ node, href, title, children }) => {
       const number = citationNumber(href)
-      // No href: the link had no URL, or react-markdown removed an unsafe one.
-      if (number === null) return href ? <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a> : <>{children}</>
+      if (number === null) {
+        // The "↩" link back from a footnote has nowhere useful to go.
+        if (node?.properties.dataFootnoteBackref !== undefined) return null
+        // No href: the link had no URL, or react-markdown removed an unsafe one.
+        // "#…" links would change the app's hash route, so they stay plain text.
+        if (!href || href.startsWith('#')) return <>{children}</>
+        return <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+      }
       const source = sources[Number(number) - 1]
       if (!active || !source) return <span className="cite pending">{number}</span>
       return <button className="cite" onClick={() => onSource(source.node_id)}
@@ -52,8 +60,9 @@ export function AnswerText({ text, sources, active, onSource }: {
     table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
   }
   return <div className="answer-text">
-    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}
-      disallowedElements={['img', 'picture']}>{normalizeMathDelimiters(text)}</Markdown>
+    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
+      components={components}
+      disallowedElements={['img', 'picture']}>{prepareMarkdown(text)}</Markdown>
   </div>
 }
 
