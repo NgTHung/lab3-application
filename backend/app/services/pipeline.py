@@ -19,9 +19,15 @@ from app.schemas import (
 )
 from app.services.index_store import IndexStore, Node
 from app.services.llm import CallStats
-from app.services.prompts import REFUSAL_MARKER, TRUNCATION_NOTE, condense_messages, reader_messages
+from app.services.prompts import (
+    REFUSAL_MARKER,
+    TRUNCATION_NOTE,
+    condense_messages,
+    neutralize,
+    reader_messages,
+)
 from app.services.request_log import RequestLog, Trace
-from app.services.retrievers import SUPPORTED_MODES, retrieve
+from app.services.retrievers import DENSE_MODES, SUPPORTED_MODES, retrieve
 from app.services.tokens import count_tokens
 
 log = logging.getLogger(__name__)
@@ -96,7 +102,7 @@ class EmptyAnswerError(RuntimeError):
 
 def clean_rewrite(text: str) -> str:
     """First non-empty line of the rewrite, without labels or quotes."""
-    for line in text.splitlines():
+    for line in neutralize(text).splitlines():
         line = line.strip().strip('"“”\'').strip()
         if ":" in line and line.split(":", 1)[0].strip().upper() in {"CÂU HỎI ĐỘC LẬP", "CÂU HỎI"}:
             line = line.split(":", 1)[1].strip().strip('"“”\'').strip()
@@ -175,10 +181,12 @@ class Pipeline(BasePipeline):
         self.validate(req)
         history = self.select_history(req.history)
         query = self.retrieval_query(req.question, history, trace)
-        with trace.step("embed_ms"):
-            qvec = self.embedder.encode([query])[0]
+        qvec = None
+        if req.mode in DENSE_MODES:
+            with trace.step("embed_ms"):
+                qvec = self.embedder.encode([query])[0]
         with trace.step("retrieve_ms"):
-            hits = retrieve(req.mode, self.store, qvec, req.budget_tokens)
+            hits = retrieve(req.mode, self.store, qvec, req.budget_tokens, query=query)
         prepared = Prepared(history, query, hits)
         trace.record.update(
             history_used=len(history),

@@ -14,13 +14,29 @@ _THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 OPEN_TAG, CLOSE_TAG = "<think>", "</think>"
 
 
-def strip_thinking(text: str) -> str:
+def strip_thinking(text: str, opened: bool = False) -> str:
+    """Remove reasoning from a complete response.
+
+    opened=True means the chat template already wrote <think> into the prompt,
+    so the response starts inside the reasoning even though it has no open tag.
+    """
+    if opened:
+        text = OPEN_TAG + text
     text = _THINK_BLOCK.sub("", text)
     if CLOSE_TAG in text:  # template opened <think> for us; only the close tag is visible
         text = text.split(CLOSE_TAG, 1)[1]
     if OPEN_TAG in text:  # cut off while still thinking: everything after the tag is reasoning
         text = text.split(OPEN_TAG, 1)[0]
     return text.strip()
+
+
+def opens_with_close_tag(text: str) -> bool:
+    """True when </think> shows up before any <think>: the template opened the block."""
+    close = text.find(CLOSE_TAG)
+    if close < 0:
+        return False
+    open_ = text.find(OPEN_TAG)
+    return open_ < 0 or close < open_
 
 
 def _ms(seconds: float) -> int:
@@ -67,16 +83,34 @@ def _partial_suffix(buf: str, tag: str) -> int:
 
 class ThinkFilter:
     """Removes <think>...</think> spans from a token stream, even when tags
-    are split across chunks. `dropped` counts the characters removed."""
+    are split across chunks. `dropped` counts the characters removed.
 
-    def __init__(self):
+    `opened` says whether the chat template already wrote <think> into the
+    prompt, in which case the model only ever writes the closing tag:
+      True   start inside the reasoning and drop everything up to </think>.
+      False  start in the answer; only explicit <think> blocks are removed.
+      None   unknown: hold the output back until the first tag decides it
+             (a bare </think> means the template opened the block), or until
+             `release()` / the end of the stream says there was no reasoning.
+    """
+
+    def __init__(self, opened: bool | None = False):
         self.buf = ""
-        self.in_think = False
+        self.undecided = opened is None
+        self.in_think = bool(opened)
         self.dropped = 0
+        self.saw_open = False
+        self.saw_bare_close = False  # </think> with no <think> before it
+
+    def release(self) -> None:
+        """Stop holding back: the provider sends reasoning in a separate field."""
+        self.undecided = False
 
     def feed(self, chunk: str) -> str:
         self.buf += chunk
         out: list[str] = []
+        if self.undecided and not self._decide():
+            return ""
         while True:
             if self.in_think:
                 i = self.buf.find(CLOSE_TAG)
@@ -89,17 +123,42 @@ class ThinkFilter:
                 self.buf = self.buf[i + len(CLOSE_TAG) :].lstrip()
                 self.in_think = False
             else:
-                i = self.buf.find(OPEN_TAG)
-                if i < 0:
-                    keep = _partial_suffix(self.buf, OPEN_TAG)
+                o, c = self.buf.find(OPEN_TAG), self.buf.find(CLOSE_TAG)
+                if c >= 0 and (o < 0 or c < o):
+                    # Stray close tag: the text before it was reasoning we could not
+                    # recognize in time. It has been sent already; at least drop the tag.
+                    self.saw_bare_close = True
+                    out.append(self.buf[:c])
+                    self.buf = self.buf[c + len(CLOSE_TAG) :].lstrip()
+                    continue
+                if o < 0:
+                    keep = max(_partial_suffix(self.buf, OPEN_TAG), _partial_suffix(self.buf, CLOSE_TAG))
                     out.append(self.buf[: len(self.buf) - keep])
                     self.buf = self.buf[len(self.buf) - keep :]
                     return "".join(out)
-                out.append(self.buf[:i])
-                self.buf = self.buf[i + len(OPEN_TAG) :]
+                self.saw_open = True
+                out.append(self.buf[:o])
+                self.buf = self.buf[o + len(OPEN_TAG) :]
                 self.in_think = True
 
+    def _decide(self) -> bool:
+        """While undecided, look for the first tag. Returns True once decided."""
+        o, c = self.buf.find(OPEN_TAG), self.buf.find(CLOSE_TAG)
+        if c >= 0 and (o < 0 or c < o):  # template opened the block: all before is reasoning
+            self.saw_bare_close = True
+            self.dropped += c
+            self.buf = self.buf[c + len(CLOSE_TAG) :].lstrip()
+        elif o < 0:
+            return False
+        self.undecided = False
+        return True
+
+    @property
+    def ended_in_think(self) -> bool:
+        return self.in_think
+
     def flush(self) -> str:
+        # Still undecided at the end: no tag at all, so the whole output is the answer.
         if self.in_think:
             self.dropped += len(self.buf)
             rest = ""
@@ -119,6 +178,21 @@ class LLMClient:
         )
         # Small hosted plans / local models handle few requests at once.
         self._slots = threading.BoundedSemaphore(max(1, settings.llm_concurrency))
+        # Does the chat template write <think> into the prompt? None = not known yet.
+        self.template_opens_think: bool | None = {"yes": True, "no": False}.get(settings.llm_think_prefill)
+
+    def _learn(self, bare_close: bool, saw_open: bool, saw_text: bool, finish_reason: str | None) -> None:
+        """LLM_THINK_PREFILL=auto: learn from finished calls whether the template opens <think>.
+
+        A template that opens the block forces the model to close it, so a call that
+        finished normally without a bare </think> proves the template does not.
+        """
+        if self.settings.llm_think_prefill != "auto":
+            return
+        if bare_close:
+            self.template_opens_think = True
+        elif self.template_opens_think is None and (saw_open or (saw_text and finish_reason == "stop")):
+            self.template_opens_think = False
 
     def _kwargs(self, max_tokens: int | None) -> dict:
         kwargs: dict = {
@@ -146,19 +220,23 @@ class LLMClient:
                 stats.llm_ms = _ms(time.perf_counter() - start)
         choice = resp.choices[0]
         raw = choice.message.content or ""
-        text = strip_thinking(raw)
+        opened = bool(self.template_opens_think)
+        text = strip_thinking(raw, opened=opened)
         stats.finish_reason = choice.finish_reason
         stats.completion_tokens = resp.usage.completion_tokens if resp.usage else None
         stats.thinking_chars = len(_reasoning(choice.message)) + len(raw.strip()) - len(text)
         stats.answer_chars = len(text)
-        stats.ended_in_thinking = raw.rfind(OPEN_TAG) > raw.rfind(CLOSE_TAG)
+        seen = OPEN_TAG + raw if opened else raw
+        stats.ended_in_thinking = seen.rfind(OPEN_TAG) > seen.rfind(CLOSE_TAG)
+        self._learn(opens_with_close_tag(raw), OPEN_TAG in raw, bool(raw.strip()), choice.finish_reason)
         return text
 
     def stream(
         self, messages: list[dict], max_tokens: int | None = None, stats: CallStats | None = None
     ) -> Iterator[str]:
         stats = stats if stats is not None else CallStats()
-        flt = ThinkFilter()
+        flt = ThinkFilter(opened=self.template_opens_think)
+        saw_text = False
 
         def visible(piece: str, start: float) -> str:
             if piece:
@@ -186,14 +264,20 @@ class LLMClient:
                         choice = chunk.choices[0]
                         if choice.finish_reason:
                             stats.finish_reason = choice.finish_reason
-                        stats.thinking_chars += len(_reasoning(choice.delta))
-                        piece = visible(flt.feed(choice.delta.content or ""), start)
+                        reasoning = _reasoning(choice.delta)
+                        if reasoning:
+                            stats.thinking_chars += len(reasoning)
+                            flt.release()  # provider separates reasoning: content is the answer
+                        content = choice.delta.content or ""
+                        saw_text = saw_text or bool(content.strip())
+                        piece = visible(flt.feed(content), start)
                         if piece:
                             yield piece
             finally:
                 stats.llm_ms = _ms(time.perf_counter() - start)
-        stats.ended_in_thinking = flt.in_think
+        stats.ended_in_thinking = flt.ended_in_think
         tail = visible(flt.flush(), start)
         stats.thinking_chars += flt.dropped
+        self._learn(flt.saw_bare_close, flt.saw_open, saw_text, stats.finish_reason)
         if tail:
             yield tail

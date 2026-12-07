@@ -85,6 +85,32 @@ that rejects the field. `BRIEF_THINKING=true` adds a "think briefly" rule to the
 of `high` it made answers as short as with `low`. To compare settings on your own provider:
 `uv run python -m scripts.reasoning_bench --variants none,effort_high,effort_low`.
 
+**Retrieval modes.** `AskRequest.mode` picks the retriever. All four fill the same token budget
+from the top of their ranking and stop at the first node that does not fit.
+
+| Mode | Ranking | Nodes searched |
+|---|---|---|
+| `raptor` (default) | BGE-M3 cosine similarity | all tree layers |
+| `flat` | BGE-M3 cosine similarity | leaves only |
+| `bm25` | Okapi BM25 (k1=1.5, b=0.75) over syllables + adjacent syllable pairs; no embedding call | all tree layers, only nodes sharing a term with the question |
+| `hybrid` | Reciprocal Rank Fusion (k=60) of the `raptor` and `bm25` rankings | all tree layers |
+
+The BM25 index is built in memory from `index/nodes.jsonl` on first use (about 0.1 s for 648 nodes).
+`retrieved[].score` is the cosine similarity, the BM25 score or the RRF score, depending on the mode.
+
+**Thinking tags.** Some chat templates write `<think>` into the prompt, so the model's output
+contains only the closing `</think>`. With `LLM_THINK_PREFILL=auto` (default) the client holds a
+stream back until the first tag shows which case it is, remembers the answer from the first finished
+call, and from then on streams immediately. Set `yes` or `no` when the model is known, to skip the
+held-back first call.
+
+**Untrusted input.** The question and the client-supplied `history` are untrusted. Chat-template
+control tokens (`<|im_start|>`, `<|user|>`, `<｜User｜>`, `[INST]`, `<think>`, ...) are removed from
+them before they reach the model, the question and context sit between `<cau_hoi>` / `<ngu_canh>`
+delimiters, and the system prompt tells the model to treat both as data and to refuse requests that
+are not about the handbook. `history` answers are still sent as assistant turns, so a client can
+write fake earlier answers; they affect only that client's own chat.
+
 **Cut-off answers.** Thinking tokens count toward `LLM_MAX_TOKENS` (default 2048). If an answer
 hits the limit, `meta.truncated` is true and the answer ends with a note saying it was cut off.
 If the model uses the whole limit on thinking and writes no answer, `/ask` returns 502 and
@@ -97,6 +123,7 @@ Put the test set in `backend/eval/data/qa.jsonl` using the format in `contracts/
 ```powershell
 cd backend
 uv run python -m eval.run_eval --modes raptor,flat
+# also: --modes raptor,flat,bm25,hybrid
 ```
 
 Results go to `backend/eval/results/{mode}_{index_version}.jsonl`, with the full response per question.
