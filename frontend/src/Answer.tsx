@@ -1,8 +1,6 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import 'katex/dist/katex.min.css'
 import Markdown, { type Components, type Options } from 'react-markdown'
-import rehypeKatex from 'rehype-katex'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema, type Options as SanitizeOptions } from 'rehype-sanitize'
 import remarkBreaks from 'remark-breaks'
@@ -10,6 +8,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
+import { useMathPlugin } from './lib/math'
 import { prepareMarkdown } from './lib/prepareMarkdown'
 import { citationNumber, rehypeCitations } from './lib/rehypeCitations'
 
@@ -26,7 +25,7 @@ const sanitizeSchema: SanitizeOptions = {
   strip: [...(defaultSchema.strip ?? []), 'style'],
   attributes: { ...defaultSchema.attributes, code: [['className', /^language-./, 'math-inline', 'math-display']] },
 }
-const rehypePlugins: Options['rehypePlugins'] = [rehypeRaw, rehypeCitations, [rehypeSanitize, sanitizeSchema], rehypeKatex]
+const rehypePlugins: NonNullable<Options['rehypePlugins']> = [rehypeRaw, rehypeCitations, [rehypeSanitize, sanitizeSchema]]
 // rehype-sanitize adds the user-content- prefix to ids itself; doing it here too doubles it.
 const remarkRehypeOptions: Options['remarkRehypeOptions'] = { clobberPrefix: '', footnoteLabel: 'Chú thích' }
 
@@ -37,6 +36,8 @@ export function AnswerText({ text, sources, active, onSource }: {
   active: boolean
   onSource: (nodeId: string) => void
 }) {
+  const markdown = prepareMarkdown(text)
+  const math = useMathPlugin(markdown)
   const components: Components = {
     // Answer headings rank below the page and section headings.
     h1: 'h3',
@@ -60,9 +61,9 @@ export function AnswerText({ text, sources, active, onSource }: {
     table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
   }
   return <div className="answer-text">
-    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
+    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={math ? [...rehypePlugins, math] : rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
       components={components}
-      disallowedElements={['img', 'picture']}>{prepareMarkdown(text)}</Markdown>
+      disallowedElements={['img', 'picture']}>{markdown}</Markdown>
   </div>
 }
 
