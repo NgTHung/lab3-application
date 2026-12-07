@@ -1,22 +1,42 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import Markdown, { type Components } from 'react-markdown'
+import remarkBreaks from 'remark-breaks'
+import remarkGfm from 'remark-gfm'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
+import { citationNumber, remarkCitations } from './lib/remarkCitations'
 
+// remark-breaks keeps single line breaks, as the plain-text answer did.
+const remarkPlugins = [remarkGfm, remarkBreaks, remarkCitations]
+
+// The answer is model output: raw HTML is shown as text (react-markdown's default)
+// and images are dropped so an answer cannot make the browser load outside URLs.
 export function AnswerText({ text, sources, active, onSource }: {
   text: string
   sources: RetrievedNode[]
   active: boolean
   onSource: (nodeId: string) => void
 }) {
-  return <div className="answer-text">{text.split(/(\[\d+\])/g).map((part, index) => {
-    const match = /^\[(\d+)\]$/.exec(part)
-    if (!match) return part
-    const node = sources[Number(match[1]) - 1]
-    if (!active || !node) return <span className="cite pending" key={index}>{match[1]}</span>
-    return <button className="cite" key={index} onClick={() => onSource(node.node_id)}
-      aria-label={`Nguồn ${match[1]}: ${node.section}, trang ${node.pages.join(', ')}`}>{match[1]}</button>
-  })}</div>
+  const components: Components = {
+    // Answer headings rank below the page and section headings.
+    h1: 'h3',
+    h2: 'h3',
+    a: ({ href, title, children }) => {
+      const number = citationNumber(href)
+      // No href: the link had no URL, or react-markdown removed an unsafe one.
+      if (number === null) return href ? <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a> : <>{children}</>
+      const source = sources[Number(number) - 1]
+      if (!active || !source) return <span className="cite pending">{number}</span>
+      return <button className="cite" onClick={() => onSource(source.node_id)}
+        aria-label={`Nguồn ${number}: ${source.section}, trang ${source.pages.join(', ')}`}>{number}</button>
+    },
+    // Wide tables scroll sideways instead of stretching the answer.
+    table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
+  }
+  return <div className="answer-text">
+    <Markdown remarkPlugins={remarkPlugins} components={components} disallowedElements={['img']}>{text}</Markdown>
+  </div>
 }
 
 export type FeedbackRating = 1 | -1 | 0
