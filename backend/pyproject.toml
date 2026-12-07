@@ -22,7 +22,9 @@ ml = [
 # Needed only for the offline indexing scripts.
 indexing = [
     "pymupdf>=2.2",
-    "umap-learn>=0.6",
+    # <0.7: umap-learn warns a future release changes the default layout pipeline;
+    # keep the legacy one that the vendored RAPTOR clustering was written against
+    "umap-learn>=0.6,<0.7",
     "scikit-learn>=1.9",
     "tiktoken>=0.14",
 ]
@@ -36,6 +38,8 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: long-running tests (RAPTOR clustering); run with -m slow"]
 
 # On Linux (the Docker image), take torch from the CPU-only index. The PyPI wheel
 # bundles CUDA and adds several GB to the image. Windows and macOS keep PyPI torch.

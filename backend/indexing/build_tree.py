@@ -23,20 +23,22 @@ STOP_LAYER_SIZE = 11  # RAPTOR code: stop when a layer has <= reduction_dim + 1 
 MAX_LAYERS = 5
 
 
-def cluster_layer(embeddings: np.ndarray, n_tokens: np.ndarray) -> list[list[int]]:
-    """TODO(team): plug in the RAPTOR clustering that already works locally.
+def cluster_layer(embeddings: np.ndarray, texts: list[str]) -> list[list[int]]:
+    """Soft clusters of one layer: lists of row indices; a row may be in several clusters.
 
-    Return soft clusters: a list of clusters, each a list of row indices into
-    `embeddings`; a row may appear in several clusters. Reference behaviour
-    (RAPTOR code): global UMAP (n_neighbors = int(sqrt(N - 1)), 10 dims) + GMM
-    with K chosen by BIC, then local UMAP (n_neighbors = 10) + GMM inside each
-    global cluster, membership threshold 0.1, and re-cluster any cluster whose
-    total `n_tokens` exceeds the summarizer input limit (3500).
+    Runs the official RAPTOR clustering (indexing/raptor, vendored unchanged) with its
+    default settings: global UMAP (n_neighbors = int(sqrt(N - 1)), 10 dims) + GMM with
+    K chosen by BIC, then local UMAP (n_neighbors = 10) + GMM inside each global
+    cluster, membership threshold 0.1, and re-clustering of any cluster whose text
+    exceeds 3,500 cl100k_base tokens.
     """
-    raise NotImplementedError(
-        "RAPTOR clustering not plugged in yet: implement cluster_layer() in "
-        "indexing/build_tree.py, or run with --flat-only"
-    )
+    from indexing.raptor.cluster_utils import RAPTOR_Clustering
+    from indexing.raptor.tree_structures import Node as RaptorNode
+
+    key = "emb"
+    nodes = [RaptorNode(text, i, set(), {key: emb}) for i, (text, emb) in enumerate(zip(texts, embeddings))]
+    clusters = RAPTOR_Clustering.perform_clustering(nodes, key)
+    return [[n.index for n in cluster] for cluster in clusters]
 
 
 def make_parent(node_id: str, layer: int, children: list[Node], summary: str) -> Node:
@@ -64,7 +66,7 @@ def build_raptor_layers(leaves, leaf_embs, embedder, settings):
     layer_nodes, layer_embs, layer = leaves, leaf_embs, 0
 
     while len(layer_nodes) > STOP_LAYER_SIZE and layer < MAX_LAYERS:
-        clusters = cluster_layer(layer_embs, np.array([n.n_tokens for n in layer_nodes]))
+        clusters = cluster_layer(layer_embs, [n.text for n in layer_nodes])
         if len(clusters) <= 1:
             break
         groups = [[layer_nodes[i] for i in idx] for idx in clusters]
@@ -125,6 +127,7 @@ def main() -> None:
         embed_model=settings.embed_model,
         summarizer_model=None if args.flat_only else settings.model_label,
         flat_only=args.flat_only,
+        clustering=None if args.flat_only else "RAPTOR cluster_utils @ 7da1d48",
         source_chunks=args.chunks,
     )
     print(f"index {version}: {len(nodes)} nodes -> {args.out}")
