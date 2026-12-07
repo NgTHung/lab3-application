@@ -126,6 +126,8 @@ class LLMClient:
             "temperature": 0,
             "max_tokens": max_tokens or self.settings.llm_max_tokens,
         }
+        if self.settings.llm_reasoning_effort:
+            kwargs["reasoning_effort"] = self.settings.llm_reasoning_effort
         if self.settings.llm_extra_body:
             kwargs["extra_body"] = self.settings.llm_extra_body
         return kwargs

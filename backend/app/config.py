@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     llm_concurrency: int = 15
     # Provider-specific extras, e.g. {"chat_template_kwargs": {"enable_thinking": false}}
     llm_extra_body: dict = {}
+    # Sent as the top-level `reasoning_effort` field (e.g. "low"); empty = provider default.
+    # Not every provider or model honors it; scripts/reasoning_bench.py measures the effect.
+    llm_reasoning_effort: str = "high"
+    # Adds a "think briefly" instruction to the reader prompt.
+    brief_thinking: bool = False
 
     embed_model: str = "BAAI/bge-m3"
     embed_device: str = "cpu"
