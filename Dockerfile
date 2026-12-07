@@ -1,5 +1,8 @@
-# One container: FastAPI serves /api, the PDF at /static and the built SPA at /.
-# Listens on $PORT (default 7860) as uid 1000. Run it with docker-compose.yml.
+# FastAPI serves /api and the PDF at /static. Listens on $PORT (default 7860) as uid 1000.
+# Run it with docker-compose.yml. Two targets:
+#   full (default)  also serves the built SPA at /, so one URL hosts everything
+#   api             backend only, for a frontend hosted elsewhere (set CORS_ORIGINS);
+#                   skips the Node stage entirely
 #
 # The build context must contain the gitignored data:
 #   backend/index/              (from `indexing.build_tree`)
@@ -13,8 +16,8 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# ---- backend ----
-FROM python:3.12-slim
+# ---- backend only ----
+FROM python:3.12-slim AS api
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /usr/local/bin/uv
 
 RUN useradd -m -u 1000 user
@@ -37,7 +40,6 @@ ARG EMBED_MODEL=BAAI/bge-m3
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBED_MODEL}')"
 
 COPY --chown=user backend/ ./
-COPY --chown=user --from=web /fe/dist ../frontend/dist
 
 # Fail the build instead of serving 503s from a container with no index.
 RUN test -f index/manifest.json || (echo "ERROR: backend/index/ is missing from the build context" >&2 && exit 1); \
@@ -50,3 +52,7 @@ ENV MOCK=false \
     PORT=7860
 EXPOSE 7860
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
+
+# ---- backend + SPA ----
+FROM api AS full
+COPY --chown=user --from=web /fe/dist ../frontend/dist

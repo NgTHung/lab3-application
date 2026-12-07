@@ -137,6 +137,25 @@ The app is now at `http://SERVER:7860`.
 
 With a tunnel, add `APP_BIND=127.0.0.1` to `./.env` so port 7860 is not reachable from the LAN.
 
+**Backend only (frontend hosted elsewhere).** The server can run just the API while the
+frontend is a static site on Cloudflare Pages, GitHub Pages, Vercel or a static Hugging Face
+Space. Browsers block an `http://` API called from an `https://` page, so the backend needs
+the named tunnel above (a quick-tunnel URL changes on restart, and the frontend would need
+a rebuild each time).
+
+1. On the server, add to `./.env`: `BUILD_TARGET=api` (skips the Node build and the SPA), and
+   to `backend/.env`: `CORS_ORIGINS=["https://your-frontend.pages.dev"]` (a JSON list, no
+   trailing slash). Then `docker compose --profile tunnel up -d --build`.
+2. Build the frontend against the API URL and upload `frontend/dist` to the static host:
+
+   ```powershell
+   cd frontend
+   $env:VITE_API_BASE_URL = "https://api.example.com"; npm run build
+   ```
+
+   On a host that builds from git, set `VITE_API_BASE_URL` in its build settings instead.
+   PDF citation links also go to the backend (`/static/sotay.pdf`).
+
 **Updating:** `git pull && docker compose up -d --build`. After rebuilding the index, copy
 `backend/index` again (step 2) before rebuilding.
 

@@ -9,7 +9,9 @@
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: ${BUILD_TARGET:-full}   # "api" = backend only, frontend hosted elsewhere
     image: sotay-qa:latest
     restart: unless-stopped
     env_file: backend/.env
