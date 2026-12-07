@@ -163,6 +163,8 @@ textarea::placeholder { color: var(--color-text-muted); }
 .answer-text table { border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .answer-text :is(th, td) { padding: 6px 10px; border: 1px solid var(--color-border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
 .answer-text th { background: var(--color-bg); font-weight: 600; }
+.answer-text .katex-display { margin: 0; padding-block: 2px; overflow-x: auto; overflow-y: hidden; }
+.answer-text > * + .katex-display { margin-top: 12px; }
 /* Con trỏ khi đang viết: nằm cuối khối cuối cùng, hoặc cuối mục cuối của danh sách */
 .writing .answer-text > :not(ul, ol, pre, hr, .table-wrap):last-child::after,
 .writing .answer-text > :is(ul, ol):last-child > li:last-child::after { content: ''; display: inline-block; width: 2px; height: 17px; margin-left: 3px; background: var(--color-primary); vertical-align: -2px; animation: pulse 1s infinite alternate; }

@@ -1,17 +1,34 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import Markdown, { type Components } from 'react-markdown'
+import 'katex/dist/katex.min.css'
+import Markdown, { type Components, type Options } from 'react-markdown'
+import rehypeKatex from 'rehype-katex'
+import rehypeRaw from 'rehype-raw'
+import rehypeSanitize, { defaultSchema, type Options as SanitizeOptions } from 'rehype-sanitize'
 import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
-import { citationNumber, remarkCitations } from './lib/remarkCitations'
+import { normalizeMathDelimiters } from './lib/mathDelimiters'
+import { citationNumber, rehypeCitations } from './lib/rehypeCitations'
 
 // remark-breaks keeps single line breaks, as the plain-text answer did.
-const remarkPlugins = [remarkGfm, remarkBreaks, remarkCitations]
+const remarkPlugins: Options['remarkPlugins'] = [remarkGfm, remarkMath, remarkBreaks]
 
-// The answer is model output: raw HTML is shown as text (react-markdown's default)
-// and images are dropped so an answer cannot make the browser load outside URLs.
+// HTML in the answer is model output. GitHub's allow-list keeps formatting tags
+// (b, sup, br, tables…) and drops scripts, event handlers, inline styles and
+// unsafe URLs. <style> is removed with its content, and math classes stay so
+// KaTeX, which runs after sanitizing, can find the formulas.
+const sanitizeSchema: SanitizeOptions = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'u'],
+  strip: [...(defaultSchema.strip ?? []), 'style'],
+  attributes: { ...defaultSchema.attributes, code: [['className', /^language-./, 'math-inline', 'math-display']] },
+}
+const rehypePlugins: Options['rehypePlugins'] = [rehypeRaw, rehypeCitations, [rehypeSanitize, sanitizeSchema], rehypeKatex]
+
+// Images are dropped so an answer cannot make the browser load outside URLs.
 export function AnswerText({ text, sources, active, onSource }: {
   text: string
   sources: RetrievedNode[]
@@ -35,7 +52,8 @@ export function AnswerText({ text, sources, active, onSource }: {
     table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
   }
   return <div className="answer-text">
-    <Markdown remarkPlugins={remarkPlugins} components={components} disallowedElements={['img']}>{text}</Markdown>
+    <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}
+      disallowedElements={['img', 'picture']}>{normalizeMathDelimiters(text)}</Markdown>
   </div>
 }
 
