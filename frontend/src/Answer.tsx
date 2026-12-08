@@ -1,22 +1,80 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import Markdown, { type Components, type Options } from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
+import rehypeSanitize, { defaultSchema, type Options as SanitizeOptions } from 'rehype-sanitize'
+import remarkBreaks from 'remark-breaks'
+import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
 import { feedback, type AskResponse, type RetrievedNode } from './client'
 import { Icon } from './Icons'
+import { useMathPlugin } from './lib/math'
+import { prepareMarkdown } from './lib/prepareMarkdown'
+import { citationNumber, rehypeCitations } from './lib/rehypeCitations'
 
+// remark-breaks keeps single line breaks, as the plain-text answer did.
+const remarkPlugins: Options['remarkPlugins'] = [remarkGfm, remarkMath, remarkBreaks]
+
+// HTML in the answer is model output. GitHub's allow-list keeps formatting tags
+// (b, sup, br, tables…) and drops scripts, event handlers, inline styles and
+// unsafe URLs. <style> is removed with its content, and math classes stay so
+// KaTeX, which runs after sanitizing, can find the formulas.
+const sanitizeSchema: SanitizeOptions = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'u'],
+  strip: [...(defaultSchema.strip ?? []), 'style'],
+  attributes: { ...defaultSchema.attributes, code: [['className', /^language-./, 'math-inline', 'math-display']] },
+}
+const rehypePlugins: NonNullable<Options['rehypePlugins']> = [rehypeRaw, rehypeCitations, [rehypeSanitize, sanitizeSchema]]
+// rehype-sanitize adds the user-content- prefix to ids itself; doing it here too doubles it.
+const remarkRehypeOptions: Options['remarkRehypeOptions'] = { clobberPrefix: '', footnoteLabel: 'Chú thích' }
+
+// Images are dropped so an answer cannot make the browser load outside URLs.
 export function AnswerText({ text, sources, active, onSource }: {
   text: string
   sources: RetrievedNode[]
   active: boolean
   onSource: (nodeId: string) => void
 }) {
-  return <div className="answer-text">{text.split(/(\[\d+\])/g).map((part, index) => {
-    const match = /^\[(\d+)\]$/.exec(part)
-    if (!match) return part
-    const node = sources[Number(match[1]) - 1]
-    if (!active || !node) return <span className="cite pending" key={index}>{match[1]}</span>
-    return <button className="cite" key={index} onClick={() => onSource(node.node_id)}
-      aria-label={`Nguồn ${match[1]}: ${node.section}, trang ${node.pages.join(', ')}`}>{match[1]}</button>
-  })}</div>
+  // While streaming, the whole answer is parsed again for every chunk. A deferred
+  // value lets React drop the in-between chunks when parsing can't keep up and
+  // render every chunk when it can. The memo below keeps the urgent render, which
+  // still sees the old text, from parsing it a second time.
+  const deferredText = useDeferredValue(text)
+  const markdown = useMemo(() => prepareMarkdown(deferredText), [deferredText])
+  const math = useMathPlugin(markdown)
+  // The parent passes a new onSource on every render; reading it through a ref
+  // keeps it out of the memo.
+  const onSourceRef = useRef(onSource)
+  useLayoutEffect(() => { onSourceRef.current = onSource })
+  const content = useMemo(() => {
+    const components: Components = {
+      // Answer headings rank below the page and section headings.
+      h1: 'h3',
+      h2: 'h3',
+      a: ({ node, href, title, children }) => {
+        const number = citationNumber(href)
+        if (number === null) {
+          // The "↩" link back from a footnote has nowhere useful to go.
+          if (node?.properties.dataFootnoteBackref !== undefined) return null
+          // No href: the link had no URL, or react-markdown removed an unsafe one.
+          // "#…" links would change the app's hash route, so they stay plain text.
+          if (!href || href.startsWith('#')) return <>{children}</>
+          return <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+        }
+        const source = sources[Number(number) - 1]
+        if (!active || !source) return <span className="cite pending">{number}</span>
+        return <button className="cite" onClick={() => onSourceRef.current(source.node_id)}
+          aria-label={`Nguồn ${number}: ${source.section}, trang ${source.pages.join(', ')}`}>{number}</button>
+      },
+      // Wide tables scroll sideways instead of stretching the answer.
+      table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
+    }
+    return <Markdown remarkPlugins={remarkPlugins} rehypePlugins={math ? [...rehypePlugins, math] : rehypePlugins} remarkRehypeOptions={remarkRehypeOptions}
+      components={components}
+      disallowedElements={['img', 'picture']}>{markdown}</Markdown>
+  }, [markdown, math, sources, active])
+  return <div className="answer-text">{content}</div>
 }
 
 export type FeedbackRating = 1 | -1 | 0

@@ -53,7 +53,7 @@ button, summary, select, input[type="range"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 svg { flex: none; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden, .answer-text .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted, .intro, .meta, .disclaimer { color: var(--color-text-muted); }
 .error-text { color: var(--color-danger); }
 .app { display: flex; flex-direction: column; height: var(--viewport-height, 100dvh); min-height: 0; }
@@ -145,8 +145,29 @@ textarea::placeholder { color: var(--color-text-muted); }
 .question-bubble { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--color-primary-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer-area, .result-footer { display: grid; gap: 12px; min-width: 0; }
 .answer { display: flex; flex-direction: column; gap: 14px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); }
-.answer-text { font-size: 16px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.writing .answer-text::after { content: ''; display: inline-block; width: 2px; height: 17px; margin-left: 3px; background: var(--color-primary); vertical-align: -2px; animation: pulse 1s infinite alternate; }
+.answer-text { font-size: 16px; line-height: 26px; overflow-wrap: anywhere; }
+/* Markdown trong câu trả lời */
+.answer-text > * { margin-block: 0; }
+.answer-text > * + * { margin-top: 12px; }
+.answer-text > :is(h3, h4, h5, h6):not(:first-child) { margin-top: 20px; }
+.answer-text :is(h3, h4, h5, h6) { font: 600 16px/24px var(--font-heading); }
+.answer-text h3 { font-size: 18px; line-height: 28px; }
+.answer-text :is(ul, ol) { padding-inline-start: 24px; }
+.answer-text li + li, .answer-text li > :is(ul, ol), .answer-text li > p + p { margin-top: 4px; }
+.answer-text code { padding: 1px 4px; border-radius: 4px; background: var(--color-layer-0-bg); font-family: var(--font-mono); font-size: 0.875em; }
+.answer-text pre { overflow-x: auto; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); line-height: 20px; }
+.answer-text pre code { padding: 0; background: none; }
+.answer-text blockquote { padding-inline-start: 12px; border-left: 3px solid var(--color-border-strong); color: var(--color-text-muted); }
+.answer-text hr { border: 0; border-top: 1px solid var(--color-border); }
+.answer-text .table-wrap { overflow-x: auto; }
+.answer-text table { border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.answer-text :is(th, td) { padding: 6px 10px; border: 1px solid var(--color-border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.answer-text th { background: var(--color-bg); font-weight: 600; }
+.answer-text .katex-display { margin: 0; padding-block: 2px; overflow-x: auto; overflow-y: hidden; }
+.answer-text > * + .katex-display { margin-top: 12px; }
+/* Con trỏ khi đang viết: nằm cuối khối cuối cùng, hoặc cuối mục cuối của danh sách */
+.writing .answer-text > :not(ul, ol, pre, hr, .table-wrap):last-child::after,
+.writing .answer-text > :is(ul, ol):last-child > li:last-child::after { content: ''; display: inline-block; width: 2px; height: 17px; margin-left: 3px; background: var(--color-primary); vertical-align: -2px; animation: pulse 1s infinite alternate; }
 .cite { position: relative; display: inline-grid; place-items: center; min-width: 24px; height: 22px; border-radius: var(--radius-sm); color: var(--color-on-primary-soft); background: var(--color-primary-soft); padding-inline: 5px; margin-inline: 2px; font-size: 12px; font-weight: 600; line-height: 1; vertical-align: 2px; flex: none; }
 .cite.pending { color: var(--color-text-muted); background: var(--color-layer-0-bg); }
 button.cite:hover { color: var(--color-on-primary); background: var(--color-primary-hover); }
