@@ -43,6 +43,9 @@ uv run python -m indexing.chunk --max-tokens 250
 #    layer over 648 leaves, fewer for each layer above).
 #    Needs the indexing extra: uv sync --extra ml --extra indexing
 uv run python -m indexing.build_tree
+#    Progress is saved in <out>/_checkpoint after every summary. If a run stops (provider
+#    error, crash), continue it without repeating finished LLM calls:
+# uv run python -m indexing.build_tree --resume
 #    Leaves only (no LLM calls), enough for the `flat` mode:
 # uv run python -m indexing.build_tree --flat-only
 

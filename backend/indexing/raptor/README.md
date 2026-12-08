@@ -32,3 +32,13 @@ Upstream behaviour worth knowing, kept as is:
   `reduction_dimension` or `threshold` down, so it uses the defaults. `cluster_layer` calls it
   with those same defaults, so the result is the same.
 - Importing `cluster_utils` calls `logging.basicConfig(level=INFO)`.
+
+## Our deviation: small-cluster guard
+
+Upstream re-clusters any cluster over 3,500 tokens. For a cluster of 2-4 nodes, UMAP gets
+`n_neighbors = int(sqrt(N - 1)) < 2` and raises `n_neighbors must be greater than 1`, which
+stops the build. `cluster_layer` in `indexing/build_tree.py` wraps
+`RAPTOR_Clustering.perform_clustering` for the duration of the call: such a group is returned
+as one cluster instead of being split. The vendored files stay unchanged. The number of
+clusters kept whole this way is written to the index manifest as `clusters_kept_whole`
+(0 in index `86b3bd444458`, built 2026-12-08).
