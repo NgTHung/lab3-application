@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -31,6 +32,11 @@ class Settings(BaseSettings):
     # Sent as the top-level `reasoning_effort` field (e.g. "low"); empty = provider default.
     # Not every provider or model honors it; scripts/reasoning_bench.py measures the effect.
     llm_reasoning_effort: str = "high"
+    # Some chat templates write <think> into the prompt, so the model's output has only
+    # the closing </think>. "yes" = this template does that, "no" = it never does,
+    # "auto" = learn it from the first finished call (streams before that are held back
+    # until the first tag, so reasoning never reaches the user).
+    llm_think_prefill: Literal["auto", "yes", "no"] = "auto"
     # Adds a "think briefly" instruction to the reader prompt.
     brief_thinking: bool = False
 

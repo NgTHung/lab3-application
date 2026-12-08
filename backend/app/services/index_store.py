@@ -10,9 +10,12 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
+
+from app.services.bm25 import BM25
 
 NODES_FILE = "nodes.jsonl"
 EMB_FILE = "embeddings.npy"
@@ -41,6 +44,11 @@ class IndexStore:
         self.by_id = {n.node_id: n for n in nodes}
         self.layers = np.array([n.layer for n in nodes])
         self.n_tokens = np.array([n.n_tokens for n in nodes])
+
+    @cached_property
+    def bm25(self) -> BM25:
+        """Lexical index over every node (leaves and summaries), built on first use."""
+        return BM25([n.text for n in self.nodes])
 
     @property
     def version(self) -> str:

@@ -53,7 +53,7 @@ export default function App() {
   const [page, setPage] = useState(() => location.hash === '#so-sanh' ? 'compare' : 'ask')
   const [question, setQuestion] = useState('')
   const [advanced, setAdvanced] = useState(false)
-  const [mode, setMode] = useState<'raptor' | 'flat'>('raptor')
+  const [mode, setMode] = useState<'raptor' | 'flat' | 'bm25' | 'hybrid'>('raptor')
   const [budget, setBudget] = useState(3000)
   const [turn, setTurn] = useState<Turn | null>(null)
   const [selection, setSelection] = useState<SourceSelection | null>(null)
@@ -354,9 +354,9 @@ export default function App() {
               }} />
             {invalid && <p id="question-error" className="error-text">Câu hỏi tối đa 500 ký tự.</p>}
             {advanced && <div className="advanced">
-              <label>Chế độ tìm<select value={mode} onChange={(event) => setMode(event.target.value as 'raptor' | 'flat')}>
+              <label>Chế độ tìm<select value={mode} onChange={(event) => setMode(event.target.value as 'raptor' | 'flat' | 'bm25' | 'hybrid')}>
                 <option value="raptor">RAPTOR</option><option value="flat">Chỉ đoạn gốc</option>
-                <option disabled>BM25 · Sắp có</option><option disabled>Hybrid · Sắp có</option>
+                <option value="bm25">BM25</option><option value="hybrid">Hybrid (BM25 + ngữ nghĩa)</option>
               </select></label>
               <label>Lượng ngữ cảnh · {budget} token <input type="range" min={200} max={16000} step={100} value={budget}
                 onChange={(event) => setBudget(Number(event.target.value))} /></label>
