@@ -38,8 +38,13 @@ uv sync --python 3.12 --extra ml --extra indexing
 uv run python -m indexing.extract
 uv run python -m indexing.chunk --max-tokens 250
 
-# 2. Index. --flat-only works today; full RAPTOR needs cluster_layer() in indexing/build_tree.py
-uv run python -m indexing.build_tree --flat-only
+# 2. Index. Full RAPTOR tree: clusters with the official RAPTOR code (indexing/raptor, vendored
+#    unchanged), then summarizes each cluster with the LLM in .env (about 130 calls for the first
+#    layer over 648 leaves, fewer for each layer above).
+#    Needs the indexing extra: uv sync --extra ml --extra indexing
+uv run python -m indexing.build_tree
+#    Leaves only (no LLM calls), enough for the `flat` mode:
+# uv run python -m indexing.build_tree --flat-only
 
 # 3. Serve: in .env set MOCK=false and LLM_API_KEY=...
 uv run uvicorn app.main:app --port 8000
