@@ -3,9 +3,13 @@
 const CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/g
 const NUMBER = /^\s*\d+\s*$/
 // \[ … \] with no \] inside, so one match never runs into the next formula.
-const BLOCK_LINE = /^[ \t]*\\\[((?:(?!\\\])[\s\S])+?)\\\][ \t]*$/gm
+const BLOCK_LINE = /^([ \t]*)\\\[((?:(?!\\\])[\s\S])+?)\\\][ \t]*$/gm
 const BRACKETS = /\\\[((?:(?!\\\])[\s\S])+?)\\\]/g
 const PARENS = /\\\(((?:(?!\\\))[\s\S])+?)\\\)/g
+// Pandoc's rule for $…$: it is a formula only when the opening $ has no space
+// after it and the closing $ has no space before it and no digit after it. Any
+// other single $ ("$5", "$10.") is a dollar sign. Escapes and $$ pass through.
+const DOLLARS = /\\[\s\S]|\$\$|\$(?=[^\s$])(?:(?:\\[\s\S]|[^$\\\n])*?[^\s\\])?\$(?!\d)|\$/g
 
 /** `\[1\]` is an escaped citation, not a formula. */
 function mathOrCitation(math: string, wrap: (math: string) => string): string {
@@ -14,11 +18,13 @@ function mathOrCitation(math: string, wrap: (math: string) => string): string {
 
 function prepareText(text: string): string {
   return text
-    // "$5" is money, not the start of a formula. Runs before \( \) becomes $ $.
-    .replace(/(?<![\\$])\$(?=\d)/g, '\\$')
+    // Runs before \( \) becomes $ $, so those always stay formulas.
+    .replace(DOLLARS, (match) => match === '$' ? '\\$' : match)
     // remark-math only knows $ and $$. \[ \] alone on its lines is a block; anywhere
     // else (table cell, list item, mid-sentence) it stays inline so the layout holds.
-    .replace(BLOCK_LINE, (_, math: string) => mathOrCitation(math, (m) => `\n$$\n${m}\n$$\n`))
+    // The block keeps the line's indent so it stays inside a list item.
+    .replace(BLOCK_LINE, (_, indent: string, math: string) => mathOrCitation(math, (m) =>
+      [`${indent}$$`, ...m.split('\n').map((line) => indent + line.trim()), `${indent}$$`].join('\n')))
     .replace(BRACKETS, (_, math: string) => mathOrCitation(math, (m) => `$$${m}$$`))
     .replace(PARENS, (_, math: string) => `$${math.trim()}$`)
     // "[1]: https://…" would be a link definition and turn every [1] into that link.
