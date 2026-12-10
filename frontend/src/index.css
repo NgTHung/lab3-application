@@ -135,13 +135,14 @@ textarea::placeholder { color: var(--color-text-muted); }
 .history-pane .pane-heading { padding: 12px 8px 8px 16px; border-bottom: 0; }
 .history-pane .pane-heading h2 { font-size: 14px; line-height: 20px; }
 .sources-pane .pane-heading { padding: 12px 12px 0 16px; border-bottom: 0; }
-.new-question { margin: 12px; }
+.new-conversation { margin: 12px; }
 .history-list { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; }
-.history-list button { width: 100%; min-height: 44px; text-align: left; padding: 8px; border-radius: var(--radius-sm); font-size: 14px; overflow-wrap: anywhere; }
+.history-list button { width: 100%; min-height: 44px; text-align: left; padding: 8px; border-radius: var(--radius-sm); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-list button:hover, .history-list button[aria-current] { background: var(--color-primary-soft); }
 .history-empty { text-align: center; color: var(--color-text-muted); padding: 26px 0; font-size: 14px; }
 .history-empty p { margin-top: 4px; }
 .clear-history { margin: 0 12px 8px; }
+.chat-turn { display: flex; flex-direction: column; gap: 16px; }
 .question-bubble { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--color-primary-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer-area, .result-footer { display: grid; gap: 12px; min-width: 0; }
 .answer { display: flex; flex-direction: column; gap: 14px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); }
