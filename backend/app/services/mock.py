@@ -120,6 +120,7 @@ class MockPipeline(BasePipeline):
                 model="mock",
                 index_version="mock",
                 latency_ms=self.settings.mock_delay_ms,
+                processing_ms=self.settings.mock_delay_ms,
                 request_id="mock",
                 truncated=truncated,
                 history_turns=min(len(req.history), self.settings.history_max_turns),
