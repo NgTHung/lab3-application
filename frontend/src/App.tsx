@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { healthOptions } from './client/@tanstack/react-query.gen'
 import { askStream } from './lib/askStream'
-import { activeConversationKey, historyKey, readActiveConversation, readHistory, requestHistory, saveTurn,
-  type Turn, type TurnRequest } from './lib/chatHistory'
+import { activeConversationKey, readActiveConversation, requestHistory, type Turn, type TurnRequest } from './lib/chatHistory'
+import { useChatHistory } from './lib/useChatHistory'
 import type { FeedbackRating } from './Answer'
 import ChatTurn from './ChatTurn'
 import Compare from './Compare'
@@ -40,7 +40,7 @@ function useDesktop() {
 export default function App() {
   const health = useQuery({ ...healthOptions(), refetchInterval: 10_000, retry: false })
   const desktop = useDesktop()
-  const [history, setHistory] = useState(readHistory)
+  const { history, historyReady, historyError, evictedChats, changeHistory, retryHistory } = useChatHistory()
   const [activeId, setActiveId] = useState(readActiveConversation)
   const [historyOpen, setHistoryOpen] = useState(true)
   const [mobileHistory, setMobileHistory] = useState(false)
@@ -55,6 +55,7 @@ export default function App() {
   const [showEmptySources, setShowEmptySources] = useState(true)
   const [tree, setTree] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
+  const [announceError, setAnnounceError] = useState(false)
   const requestRef = useRef<ActiveRequest | null>(null)
   const sourceTrigger = useRef<HTMLElement | null>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -73,15 +74,20 @@ export default function App() {
   const invalid = question.length > 500
 
   useEffect(() => {
-    try { localStorage.setItem(historyKey, JSON.stringify(history)) } catch { /* History stays available in this session. */ }
-  }, [history])
-  useEffect(() => {
     try {
       if (activeId) sessionStorage.setItem(activeConversationKey, activeId)
       else sessionStorage.removeItem(activeConversationKey)
     } catch { /* The active conversation is still available until reload. */ }
   }, [activeId])
   useEffect(() => () => requestRef.current?.controller.abort(), [])
+  useEffect(() => {
+    if (conversation || !busy || !requestRef.current) return
+    const active = requestRef.current
+    requestRef.current = null
+    active.controller.abort()
+    setPendingTurn(null)
+    setSelection(null)
+  }, [conversation, busy])
   useEffect(() => {
     const update = () => setPage(location.hash === '#so-sanh' ? 'compare' : 'ask')
     window.addEventListener('hashchange', update)
@@ -137,7 +143,7 @@ export default function App() {
     requestRef.current = null
     active.controller.abort()
     setPendingTurn(null)
-    setHistory((items) => saveTurn(items, active.conversationId, { ...active.turn, status: 'stopped' }))
+    changeHistory({ type: 'update', conversationId: active.conversationId, turn: { ...active.turn, status: 'stopped' } })
   }
 
   function openConversation(id: string | null) {
@@ -150,18 +156,19 @@ export default function App() {
     setTree(null)
     setQuestion('')
     setNotice('')
+    setAnnounceError(false)
     followAnswer.current = true
     if (id === null) window.requestAnimationFrame(() => textarea.current?.focus())
   }
 
   function clearHistory() {
     openConversation(null)
-    setHistory([])
+    changeHistory({ type: 'clear' })
     setDialog(null)
   }
 
   async function run(request: TurnRequest, retryId?: string) {
-    if (requestRef.current) return
+    if (requestRef.current || !historyReady) return
     const controller = new AbortController()
     const conversationId = conversation?.id ?? createId()
     const id = retryId ?? createId()
@@ -171,10 +178,13 @@ export default function App() {
     const context = requestHistory(retryIndex < 0 ? previousTurns : previousTurns.slice(0, retryIndex))
     requestRef.current = active
     setActiveId(conversationId)
-    setHistory((items) => saveTurn(items, conversationId, { id, request, status: 'stopped' }))
-    if (!retryId) setQuestion('')
+    if (!retryId) {
+      changeHistory({ type: 'append', conversationId, turn: { id, request, status: 'stopped' } })
+      setQuestion('')
+    }
     setSelection(null)
     setNotice('')
+    setAnnounceError(false)
     followAnswer.current = retryIndex < 0 || retryIndex === previousTurns.length - 1
     setPendingTurn(active.turn)
     try {
@@ -186,7 +196,9 @@ export default function App() {
         } else if (event.event === 'token') {
           active.turn = { ...active.turn, text: (active.turn.text ?? '') + event.data.t, status: 'writing' }
         } else if (event.event === 'done') {
-          setHistory((items) => saveTurn(items, conversationId, { id, request, result: event.data, status: 'complete' }))
+          // Returning from the generator can still wait for the stream's cleanup.
+          requestRef.current = null
+          changeHistory({ type: 'update', conversationId, turn: { id, request, result: event.data, status: 'complete' } })
           setPendingTurn(null)
           if (event.data.refused) setSelection((current) => current?.turnId === id ? null : current)
           return
@@ -204,8 +216,9 @@ export default function App() {
     } catch (error) {
       if (requestRef.current === active && !controller.signal.aborted) {
         const failedTurn: Turn = { ...active.turn, status: 'error', error: error instanceof Error ? error.message : String(error) }
-        setHistory((items) => saveTurn(items, conversationId, failedTurn))
+        changeHistory({ type: 'update', conversationId, turn: failedTurn })
         setPendingTurn(null)
+        setAnnounceError(true)
       }
     } finally {
       if (requestRef.current === active) requestRef.current = null
@@ -213,9 +226,7 @@ export default function App() {
   }
 
   function updateRating(turnId: string, rating: FeedbackRating) {
-    setHistory((items) => items.map((item) => item.id === activeId ? {
-      ...item, turns: item.turns.map((turn) => turn.id === turnId ? { ...turn, rating } : turn),
-    } : item))
+    if (activeId) changeHistory({ type: 'rating', conversationId: activeId, turnId, rating })
   }
 
   function submitQuestion(value: string) {
@@ -235,11 +246,14 @@ export default function App() {
       <button key={entry.id} aria-current={activeId === entry.id ? 'true' : undefined}
         title={entry.turns[0].request.question}
         onClick={() => openConversation(entry.id)}>{entry.turns[0].request.question}</button>) :
-      <div className="history-empty"><Icon name="history" size={24} /><p>Chưa có cuộc trò chuyện nào.</p></div>}</div>
-    {!!history.length && <button className="button text-button clear-history" onClick={() => setDialog('clear')}>Xóa lịch sử</button>}
+      <div className="history-empty"><Icon name="history" size={24} />
+        <p>{historyReady ? 'Chưa có cuộc trò chuyện nào.' : 'Đang tải lịch sử…'}</p></div>}</div>
+    {!!history.length && <button className="button text-button clear-history" disabled={!historyReady}
+      onClick={() => setDialog('clear')}>Xóa lịch sử</button>}
   </>
 
-  const visibleSelection = selection?.details ?? (desktop && showEmptySources && (!latestTurn || latestTurn.status === 'searching') ? {} : null)
+  const visibleSelection = (sourceTurn && selection?.details)
+    ?? (desktop && showEmptySources && (!latestTurn || latestTurn.status === 'searching') ? {} : null)
   const sourceContent = visibleSelection && <Sources key={sourceTurn?.id}
     nodes={sourceTurn?.result?.retrieved ?? sourceTurn?.sources ?? []} citations={sourceTurn?.result?.citations ?? []}
     selection={visibleSelection} onClose={closeSources}
@@ -269,6 +283,14 @@ export default function App() {
       <Icon name="warning" size={18} /><span>{offline ? 'Không kết nối được với máy chủ.' : 'Hệ thống chưa tải xong dữ liệu sổ tay.'}</span>
       <button className="text-button" onClick={() => void health.refetch()}>Kiểm tra lại</button>
     </div>}
+    <span className="visually-hidden" role="alert">{announceError ? 'Chưa thể trả lời câu hỏi. Bạn có thể thử lại.' : ''}</span>
+    {historyError && <div className="banner refusal" role="status">
+      <Icon name="warning" size={18} /><span>Không thể lưu hoặc đồng bộ lịch sử. Những thay đổi chưa lưu vẫn còn trong tab này.</span>
+      <button className="text-button" onClick={retryHistory}>Thử lại</button>
+    </div>}
+    {evictedChats > 0 && <div className="banner refusal" role="status">
+      <Icon name="warning" size={18} /><span>Đã xóa {evictedChats} cuộc trò chuyện cũ để có chỗ lưu lịch sử mới.</span>
+    </div>}
     {page === 'compare' ? <Compare initialQuestion={latestTurn?.request.question ?? question} /> : <div className="app-body">
       {desktop && historyOpen && <aside className="history-pane" aria-label="Lịch sử">
         <div className="pane-heading"><h2>Lịch sử</h2><button className="icon-button" aria-label="Gập lịch sử"
@@ -284,7 +306,7 @@ export default function App() {
             {!latestTurn ? <>
               <h1 className="hello">Bạn muốn tìm gì trong Sổ tay Sinh viên?</h1>
               <p className="intro">Trả lời dựa trên Sổ tay Sinh viên 2023–2024, có dẫn trang để bạn kiểm tra.</p>
-              <div className="suggestions">{suggestions.map(([topic, suggestion]) => <button className="suggestion" key={suggestion}
+              <div className="suggestions">{suggestions.map(([topic, suggestion]) => <button className="suggestion" key={suggestion} disabled={!historyReady}
                 onClick={() => submitQuestion(suggestion)}>
                 <span><span className="topic">{topic}</span><span>{suggestion}</span></span><Icon name="diagonal" size={18} />
               </button>)}</div>
@@ -292,7 +314,7 @@ export default function App() {
             </> : <>
               <h1 className="visually-hidden">Hỏi đáp Sổ tay Sinh viên</h1>
               {turns.map((turn) => <ChatTurn key={turn.id} turn={turn} advanced={advanced}
-                canRetry={!busy} onRetry={() => void run(turn.request, turn.id)}
+                canRetry={historyReady && !busy} onRetry={() => void run(turn.request, turn.id)}
                 onEdit={() => editQuestion(turn.request.question)}
                 onSources={(details) => openSources(turn.id, details)}
                 onRatingChange={(rating) => updateRating(turn.id, rating)} />)}
@@ -334,7 +356,7 @@ export default function App() {
               </button>
               {question.length > 0 && <span className={invalid ? 'error-text' : 'muted'}>{question.length}/500</span>}
               {busy ? <button type="button" className="button send stop" onClick={stop}>Dừng <Icon name="stop" size={16} /></button> :
-                <button className="button primary send" disabled={!question.trim() || invalid}>Hỏi <Icon name="up" size={18} /></button>}
+                <button className="button primary send" disabled={!historyReady || !question.trim() || invalid}>Hỏi <Icon name="up" size={18} /></button>}
             </div>
           </form>
           {latestTurn && disclaimer}
@@ -345,7 +367,7 @@ export default function App() {
       }}>{sourceContent}</aside>}
     </div>}
     {!desktop && mobileHistory && <Dialog title="Lịch sử" className="drawer" onClose={() => setMobileHistory(false)}>{historyContent}</Dialog>}
-    {!desktop && selection && page === 'ask' && <Dialog title="Nguồn trong sổ tay" className="sheet" onClose={closeSources}>{sourceContent}</Dialog>}
+    {!desktop && selection && sourceTurn && page === 'ask' && <Dialog title="Nguồn trong sổ tay" className="sheet" onClose={closeSources}>{sourceContent}</Dialog>}
     {tree && <SourceTree id={tree} onClose={() => setTree(null)} />}
     {dialog === 'about' && <Dialog title="Giới thiệu" onClose={() => setDialog(null)}>
       <div className="dialog-body"><h3>Sổ tay SV Hỏi đáp</h3><p>Tra cứu Sổ tay Sinh viên 2023–2024 của Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. Câu trả lời dẫn nguồn để bạn đối chiếu với tài liệu gốc.</p>

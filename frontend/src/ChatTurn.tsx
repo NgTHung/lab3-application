@@ -34,7 +34,7 @@ export default function ChatTurn({ turn, advanced, canRetry, onRetry, onEdit, on
           {status === 'searching' ? 'Đang tìm trong sổ tay…' : 'Đang viết câu trả lời…'}</div>
         <div className="skeleton" aria-hidden="true"><span /><span /><span /></div>
       </div>}
-      {status === 'error' && <div className="callout error" role="alert"><Icon name="warning" />
+      {status === 'error' && <div className="callout error"><Icon name="warning" />
         <div><h2>Chưa thể trả lời câu hỏi</h2><p>Đã xảy ra lỗi khi xử lý. Bạn có thể thử lại.</p>
           <div className="actions"><button className="button outline" onClick={retry} disabled={!canRetry}>Thử lại</button>
             <button className="text-button" onClick={() => setShowError((show) => !show)}>
