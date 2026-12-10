@@ -20,6 +20,12 @@ export type AskRequest = {
      * Budget Tokens
      */
     budget_tokens?: number;
+    /**
+     * History
+     *
+     * Earlier turns of this chat, oldest first. The server keeps only the most recent turns that fit its history limits.
+     */
+    history?: Array<ChatTurn>;
 };
 
 /**
@@ -45,6 +51,20 @@ export type AskResponse = {
      */
     retrieved: Array<RetrievedNode>;
     meta: Meta;
+};
+
+/**
+ * ChatTurn
+ */
+export type ChatTurn = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Answer
+     */
+    answer: string;
 };
 
 /**
@@ -182,6 +202,30 @@ export type Meta = {
      * Context Tokens
      */
     context_tokens: number;
+    /**
+     * Request Id
+     *
+     * Matches the line in data/requests.jsonl
+     */
+    request_id?: string | null;
+    /**
+     * Truncated
+     *
+     * The answer hit the output token limit and was cut off
+     */
+    truncated?: boolean;
+    /**
+     * History Turns
+     *
+     * Earlier turns actually sent to the model
+     */
+    history_turns?: number;
+    /**
+     * Retrieval Query
+     *
+     * Standalone question used for retrieval when history was given
+     */
+    retrieval_query?: string | null;
 };
 
 /**

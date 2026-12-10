@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import type { AskRequest, AskResponse, Citation, RetrievedNode } from './client'
 import { healthOptions } from './client/@tanstack/react-query.gen'
 import { askStream } from './lib/askStream'
-import { AnswerFeedback, AnswerText, type FeedbackRating } from './Answer'
+import { activeConversationKey, historyKey, readActiveConversation, readHistory, requestHistory, saveTurn,
+  type Turn, type TurnRequest } from './lib/chatHistory'
+import type { FeedbackRating } from './Answer'
+import ChatTurn from './ChatTurn'
 import Compare from './Compare'
 import { Icon } from './Icons'
 import { Dialog, handbook, Sources, SourceTree, type SourceSelection } from './Sources'
@@ -18,18 +20,10 @@ const suggestions = [
   ['Tổng hợp', 'Tóm tắt các hình thức kỷ luật sinh viên'],
 ]
 const desktopQuery = '(min-width: 1280px)'
-const historyKey = 'sotay-qa.history'
-type HistoryEntry = { id: string; request: AskRequest; result: AskResponse; rating?: FeedbackRating }
-type Turn = { id: string; request: AskRequest; sources: RetrievedNode[]; text: string; result?: AskResponse;
-  status: 'searching' | 'writing' | 'complete' | 'stopped' | 'error'; error?: string }
+type ActiveRequest = { controller: AbortController; conversationId: string; turn: Turn }
 
-function readHistory(): HistoryEntry[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(historyKey) ?? '[]')
-    return Array.isArray(saved) ? saved.filter((entry) => entry?.id && entry.request?.question && entry.result?.meta).slice(0, 50) : []
-  } catch {
-    return []
-  }
+function createId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
 }
 
 function useDesktop() {
@@ -47,6 +41,7 @@ export default function App() {
   const health = useQuery({ ...healthOptions(), refetchInterval: 10_000, retry: false })
   const desktop = useDesktop()
   const [history, setHistory] = useState(readHistory)
+  const [activeId, setActiveId] = useState(readActiveConversation)
   const [historyOpen, setHistoryOpen] = useState(true)
   const [mobileHistory, setMobileHistory] = useState(false)
   const [dialog, setDialog] = useState<'about' | 'clear' | null>(null)
@@ -55,22 +50,23 @@ export default function App() {
   const [advanced, setAdvanced] = useState(false)
   const [mode, setMode] = useState<'raptor' | 'flat' | 'bm25' | 'hybrid'>('raptor')
   const [budget, setBudget] = useState(3000)
-  const [turn, setTurn] = useState<Turn | null>(null)
-  const [selection, setSelection] = useState<SourceSelection | null>(null)
+  const [pendingTurn, setPendingTurn] = useState<Turn | null>(null)
+  const [selection, setSelection] = useState<{ turnId: string; details: SourceSelection } | null>(null)
   const [showEmptySources, setShowEmptySources] = useState(true)
   const [tree, setTree] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
-  const [hiddenDetails, setHiddenDetails] = useState(false)
-  const requestRef = useRef<AbortController | null>(null)
+  const requestRef = useRef<ActiveRequest | null>(null)
   const sourceTrigger = useRef<HTMLElement | null>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
   const followAnswer = useRef(true)
 
-  const busy = turn?.status === 'searching' || turn?.status === 'writing'
-  const result = turn?.result
-  const sources = result?.retrieved ?? turn?.sources ?? []
-  const citations = result?.citations ?? []
+  const conversation = history.find((item) => item.id === activeId)
+  const turns = conversation?.turns.map((turn) => pendingTurn?.id === turn.id ? pendingTurn : turn) ?? []
+  const latestTurn = turns.at(-1)
+  const busy = pendingTurn !== null
+  const sourceTurn = selection ? turns.find((turn) => turn.id === selection.turnId) : latestTurn
+  const latestSources = latestTurn?.result?.retrieved ?? latestTurn?.sources ?? []
   const offline = health.isError
   const degraded = !!health.data && (health.data.status === 'degraded' || !health.data.index_loaded)
   const status = offline ? 'Mất kết nối' : degraded ? 'Chưa sẵn sàng' : health.data ? 'Sẵn sàng' : 'Đang kết nối'
@@ -79,7 +75,13 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(historyKey, JSON.stringify(history)) } catch { /* History stays available in this session. */ }
   }, [history])
-  useEffect(() => () => requestRef.current?.abort(), [])
+  useEffect(() => {
+    try {
+      if (activeId) sessionStorage.setItem(activeConversationKey, activeId)
+      else sessionStorage.removeItem(activeConversationKey)
+    } catch { /* The active conversation is still available until reload. */ }
+  }, [activeId])
+  useEffect(() => () => requestRef.current?.controller.abort(), [])
   useEffect(() => {
     const update = () => setPage(location.hash === '#so-sanh' ? 'compare' : 'ask')
     window.addEventListener('hashchange', update)
@@ -112,7 +114,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     if (followAnswer.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight
-  }, [turn])
+  }, [activeId, latestTurn, page])
 
   function closeSources() {
     if (!selection) setShowEmptySources(false)
@@ -122,100 +124,98 @@ export default function App() {
     else textarea.current?.focus()
   }
 
-  function openSources(next: SourceSelection = {}) {
+  function openSources(turnId: string, details: SourceSelection = {}) {
     const trigger = document.activeElement
     if (trigger instanceof HTMLElement && !trigger.closest('.sources-pane, .sheet')) sourceTrigger.current = trigger
-    setSelection(next)
+    setSelection({ turnId, details })
     if (desktop) window.requestAnimationFrame(() => document.querySelector<HTMLElement>('.sources-pane h2')?.focus())
   }
 
-  function cancelRequest() {
-    requestRef.current?.abort()
+  function stop() {
+    const active = requestRef.current
+    if (!active) return
     requestRef.current = null
+    active.controller.abort()
+    setPendingTurn(null)
+    setHistory((items) => saveTurn(items, active.conversationId, { ...active.turn, status: 'stopped' }))
   }
 
-  function newQuestion() {
-    cancelRequest()
-    setTurn(null)
+  function openConversation(id: string | null) {
+    setMobileHistory(false)
+    if (id !== null && id === activeId) return
+    stop()
+    setActiveId(id)
     setShowEmptySources(true)
     setSelection(null)
     setTree(null)
     setQuestion('')
     setNotice('')
-    setMobileHistory(false)
-    window.requestAnimationFrame(() => {
-      scroll.current?.scrollTo(0, 0)
-      textarea.current?.focus()
-    })
+    followAnswer.current = true
+    if (id === null) window.requestAnimationFrame(() => textarea.current?.focus())
   }
 
   function clearHistory() {
+    openConversation(null)
     setHistory([])
     setDialog(null)
-    newQuestion()
   }
 
-  function restore(entry: HistoryEntry) {
-    cancelRequest()
-    setTurn({ ...entry, sources: entry.result.retrieved, text: entry.result.answer, status: 'complete' })
-    setSelection(null)
-    setQuestion('')
-    setNotice('')
-    setMobileHistory(false)
-    followAnswer.current = false
-    scroll.current?.scrollTo(0, 0)
-  }
-
-  async function run(request: AskRequest) {
+  async function run(request: TurnRequest, retryId?: string) {
     if (requestRef.current) return
     const controller = new AbortController()
-    requestRef.current = controller
-    const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
-    setQuestion('')
+    const conversationId = conversation?.id ?? createId()
+    const id = retryId ?? createId()
+    const active: ActiveRequest = { controller, conversationId, turn: { id, request, status: 'searching' } }
+    const previousTurns = conversation?.turns ?? []
+    const retryIndex = previousTurns.findIndex((turn) => turn.id === retryId)
+    const context = requestHistory(retryIndex < 0 ? previousTurns : previousTurns.slice(0, retryIndex))
+    requestRef.current = active
+    setActiveId(conversationId)
+    setHistory((items) => saveTurn(items, conversationId, { id, request, status: 'stopped' }))
+    if (!retryId) setQuestion('')
     setSelection(null)
     setNotice('')
-    setHiddenDetails(true)
-    followAnswer.current = true
-    setTurn({ id, request, sources: [], text: '', status: 'searching' })
-    let completed = false
+    followAnswer.current = retryIndex < 0 || retryIndex === previousTurns.length - 1
+    setPendingTurn(active.turn)
     try {
-      for await (const event of askStream(request, controller.signal)) {
-        if (controller.signal.aborted || requestRef.current !== controller) return
+      for await (const event of askStream({ ...request, history: context }, controller.signal)) {
+        if (controller.signal.aborted || requestRef.current !== active) return
         if (event.event === 'retrieved') {
-          setTurn((current) => current && { ...current, sources: event.data, status: 'writing' })
-          if (desktop && event.data.length) setSelection({})
+          active.turn = { ...active.turn, sources: event.data, status: 'writing' }
+          if (desktop && event.data.length) setSelection((current) => current ?? { turnId: id, details: {} })
         } else if (event.event === 'token') {
-          setTurn((current) => current && { ...current, text: current.text + event.data.t, status: 'writing' })
+          active.turn = { ...active.turn, text: (active.turn.text ?? '') + event.data.t, status: 'writing' }
         } else if (event.event === 'done') {
-          completed = true
-          followAnswer.current = false
-          const entry = { id, request, result: event.data }
-          setTurn({ ...entry, sources: event.data.retrieved, text: event.data.answer, status: 'complete' })
-          if (event.data.refused) setSelection(null)
-          setHistory((items) => [entry, ...items].slice(0, 50))
-          break
+          setHistory((items) => saveTurn(items, conversationId, { id, request, result: event.data, status: 'complete' }))
+          setPendingTurn(null)
+          if (event.data.refused) setSelection((current) => current?.turnId === id ? null : current)
+          return
         } else {
           if (event.data.detail.startsWith('501:')) {
             setMode('raptor')
             setNotice('Chế độ tìm này chưa hỗ trợ. Đã chuyển về RAPTOR.')
-            setTurn((current) => current && { ...current, request: { ...request, mode: 'raptor' } })
+            active.turn = { ...active.turn, request: { ...request, mode: 'raptor' } }
           }
           throw new Error(event.data.detail)
         }
+        setPendingTurn(active.turn)
       }
-      if (!completed && !controller.signal.aborted) throw new Error('Kết nối kết thúc trước khi nhận đủ câu trả lời.')
+      throw new Error('Kết nối kết thúc trước khi nhận đủ câu trả lời.')
     } catch (error) {
-      if (requestRef.current === controller && !controller.signal.aborted) {
-        setTurn((current) => current && { ...current, status: 'error', error: error instanceof Error ? error.message : String(error) })
+      if (requestRef.current === active && !controller.signal.aborted) {
+        const failedTurn: Turn = { ...active.turn, status: 'error', error: error instanceof Error ? error.message : String(error) }
+        setHistory((items) => saveTurn(items, conversationId, failedTurn))
+        setPendingTurn(null)
       }
     } finally {
-      if (requestRef.current === controller) requestRef.current = null
+      if (requestRef.current === active) requestRef.current = null
     }
   }
 
-  function stop() {
-    cancelRequest()
-    setTurn((current) => current && { ...current, status: 'stopped' })
+  function updateRating(turnId: string, rating: FeedbackRating) {
+    setHistory((items) => items.map((item) => item.id === activeId ? {
+      ...item, turns: item.turns.map((turn) => turn.id === turnId ? { ...turn, rating } : turn),
+    } : item))
   }
 
   function submitQuestion(value: string) {
@@ -224,23 +224,29 @@ export default function App() {
     void run({ question: text, mode: advanced ? mode : 'raptor', budget_tokens: advanced ? budget : 3000 })
   }
 
-  function selectPdf(citation: Citation) {
-    openSources({ citation })
+  function editQuestion(value: string) {
+    setQuestion(value)
+    textarea.current?.focus()
   }
 
   const historyContent = <>
-    <button className="button outline new-question" onClick={newQuestion}><Icon name="edit" size={18} /> Câu hỏi mới</button>
+    <button className="button outline new-conversation" onClick={() => openConversation(null)}><Icon name="edit" size={18} /> Cuộc trò chuyện mới</button>
     <div className="history-list">{history.length ? history.map((entry) =>
-      <button key={entry.id} aria-current={turn?.id === entry.id ? 'true' : undefined}
-        onClick={() => restore(entry)}>{entry.request.question}</button>) :
-      <div className="history-empty"><Icon name="history" size={24} /><p>Chưa có câu hỏi nào.</p></div>}</div>
+      <button key={entry.id} aria-current={activeId === entry.id ? 'true' : undefined}
+        title={entry.turns[0].request.question}
+        onClick={() => openConversation(entry.id)}>{entry.turns[0].request.question}</button>) :
+      <div className="history-empty"><Icon name="history" size={24} /><p>Chưa có cuộc trò chuyện nào.</p></div>}</div>
     {!!history.length && <button className="button text-button clear-history" onClick={() => setDialog('clear')}>Xóa lịch sử</button>}
   </>
 
-  const visibleSelection = selection ?? (desktop && showEmptySources && (!turn || turn.status === 'searching') ? {} : null)
-  const sourceContent = visibleSelection && <Sources nodes={sources} citations={citations} selection={visibleSelection}
-    onClose={closeSources} onPdf={selectPdf} onList={() => {
-      if (selection?.citation) setSelection({ nodeId: selection.nodeId })
+  const visibleSelection = selection?.details ?? (desktop && showEmptySources && (!latestTurn || latestTurn.status === 'searching') ? {} : null)
+  const sourceContent = visibleSelection && <Sources key={sourceTurn?.id}
+    nodes={sourceTurn?.result?.retrieved ?? sourceTurn?.sources ?? []} citations={sourceTurn?.result?.citations ?? []}
+    selection={visibleSelection} onClose={closeSources}
+    onPdf={(citation) => {
+      if (sourceTurn) openSources(sourceTurn.id, { citation })
+    }} onList={() => {
+      if (selection?.details.citation) setSelection({ ...selection, details: { nodeId: selection.details.nodeId } })
     }}
     onTree={setTree} advanced={advanced} mobile={!desktop} />
   const disclaimer = <p className="disclaimer">Câu trả lời do AI tạo và có thể sai. Hãy kiểm tra trang gốc trước khi nộp đơn hay ra quyết định.</p>
@@ -263,7 +269,7 @@ export default function App() {
       <Icon name="warning" size={18} /><span>{offline ? 'Không kết nối được với máy chủ.' : 'Hệ thống chưa tải xong dữ liệu sổ tay.'}</span>
       <button className="text-button" onClick={() => void health.refetch()}>Kiểm tra lại</button>
     </div>}
-    {page === 'compare' ? <Compare initialQuestion={turn?.request.question ?? question} /> : <div className="app-body">
+    {page === 'compare' ? <Compare initialQuestion={latestTurn?.request.question ?? question} /> : <div className="app-body">
       {desktop && historyOpen && <aside className="history-pane" aria-label="Lịch sử">
         <div className="pane-heading"><h2>Lịch sử</h2><button className="icon-button" aria-label="Gập lịch sử"
           onClick={() => setHistoryOpen(false)}><Icon name="panel" size={18} /></button></div>
@@ -275,7 +281,7 @@ export default function App() {
           followAnswer.current = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 80
         }}>
           <div className="column">
-            {!turn ? <>
+            {!latestTurn ? <>
               <h1 className="hello">Bạn muốn tìm gì trong Sổ tay Sinh viên?</h1>
               <p className="intro">Trả lời dựa trên Sổ tay Sinh viên 2023–2024, có dẫn trang để bạn kiểm tra.</p>
               <div className="suggestions">{suggestions.map(([topic, suggestion]) => <button className="suggestion" key={suggestion}
@@ -285,58 +291,18 @@ export default function App() {
               {disclaimer}
             </> : <>
               <h1 className="visually-hidden">Hỏi đáp Sổ tay Sinh viên</h1>
-              <div className="question-bubble">{turn.request.question}</div>
-              <span className="visually-hidden" role="status">{result ? 'Đã nhận câu trả lời.' : ''}</span>
-              <section aria-busy={busy} aria-label="Câu trả lời" className="answer-area">
-                {turn.status === 'searching' || (busy && !turn.text) ? <div className="answer">
-                  <div className="status-line"><span className="dots" aria-hidden="true"><i /><i /><i /></span>
-                    {turn.status === 'searching' ? 'Đang tìm trong sổ tay…' : 'Đang viết câu trả lời…'}</div>
-                  <div className="skeleton" aria-hidden="true"><span /><span /><span /></div>
-                </div> : null}
-                {turn.status === 'error' && <div className="callout error" role="alert"><Icon name="warning" />
-                  <div><h2>Chưa thể trả lời câu hỏi</h2><p>Đã xảy ra lỗi khi xử lý. Bạn có thể thử lại.</p>
-                    <div className="actions"><button className="button outline" onClick={() => void run(turn.request)}>Thử lại</button>
-                      <button className="text-button" onClick={() => setHiddenDetails((hidden) => !hidden)}>
-                        {hiddenDetails ? 'Xem chi tiết' : 'Ẩn chi tiết'}</button></div>
-                    {!hiddenDetails && <p className="error-detail">{turn.error}</p>}</div>
-                </div>}
-                {turn.status === 'stopped' && <div className="status-line">Đã dừng tạo câu trả lời.
-                  <button className="text-button" onClick={() => void run(turn.request)}>Thử lại</button></div>}
-                {result?.refused ? <div className="callout refusal"><Icon name="warning" />
-                  <div><h2>Không tìm thấy câu trả lời trong sổ tay</h2><p>{result.answer}</p>
-                    <div className="actions"><button className="button outline" onClick={() => {
-                      setQuestion(turn.request.question); textarea.current?.focus()
-                    }}>Sửa câu hỏi</button>
-                    {!!sources.length && <button className="text-button" onClick={() => openSources()}>Xem những gì đã tìm</button>}</div></div>
-                </div> : (turn.text || result) && <article className="answer">
-                  <div className={busy ? 'writing' : ''}><AnswerText text={result?.answer ?? turn.text} sources={sources}
-                    active={!!result} onSource={(nodeId) => openSources({ nodeId })} /></div>
-                  {!!citations.length && <div className="citation-list"><h2>Nguồn trong sổ tay</h2>
-                    {citations.map((citation, index) => {
-                      const sourceIndex = sources.findIndex((node) => node.node_id === citation.node_id)
-                      return <button key={`${citation.node_id}-${index}`} onClick={() => selectPdf(citation)}>
-                        <span className="cite">{sourceIndex === -1 ? index + 1 : sourceIndex + 1}</span>
-                        <span><strong>Trang {citation.page}</strong> · {citation.section}</span>
-                        <Icon name="diagonal" size={16} />
-                      </button>
-                    })}</div>}
-                </article>}
-                {result && <div className="result-footer">
-                  <p className={`meta${advanced ? ' technical' : ''}`}>Trả lời trong {new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(result.meta.latency_ms / 1000)} giây
-                    {!!sources.length && ` · ${sources.length} nguồn`}
-                    {advanced && ` · ${result.meta.mode} · ${result.meta.model} · ${result.meta.context_tokens}/${result.meta.budget_tokens} token · index ${result.meta.index_version}`}</p>
-                  <AnswerFeedback key={turn.id} id={turn.id} question={turn.request.question} result={result}
-                    rating={history.find((entry) => entry.id === turn.id)?.rating ?? 0}
-                    onRatingChange={(rating) => setHistory((items) => items.map((entry) =>
-                      entry.id === turn.id ? { ...entry, rating } : entry))} />
-                </div>}
-              </section>
+              {turns.map((turn) => <ChatTurn key={turn.id} turn={turn} advanced={advanced}
+                canRetry={!busy} onRetry={() => void run(turn.request, turn.id)}
+                onEdit={() => editQuestion(turn.request.question)}
+                onSources={(details) => openSources(turn.id, details)}
+                onRatingChange={(rating) => updateRating(turn.id, rating)} />)}
             </>}
           </div>
         </div>
         <div className="composer-wrap">
-          {!!sources.length && !result?.refused && !(desktop && visibleSelection) && <button className="source-toggle" onClick={() => openSources()}>
-            <Icon name="book" size={18} /> <span>Nguồn trong sổ tay <span className="muted">· {sources.length}</span></span>
+          {latestTurn && !!latestSources.length && !latestTurn.result?.refused && !(desktop && selection?.turnId === latestTurn.id) &&
+          <button className="source-toggle" onClick={() => openSources(latestTurn.id)}>
+            <Icon name="book" size={18} /> <span>Nguồn trong sổ tay <span className="muted">· {latestSources.length}</span></span>
             <span className="source-toggle-chevron"><Icon name="down" size={16} /></span>
           </button>}
           {notice && <p className="notice" role="status">{notice}</p>}
@@ -371,7 +337,7 @@ export default function App() {
                 <button className="button primary send" disabled={!question.trim() || invalid}>Hỏi <Icon name="up" size={18} /></button>}
             </div>
           </form>
-          {turn && disclaimer}
+          {latestTurn && disclaimer}
         </div>
       </main>
       {desktop && visibleSelection && <aside className="sources-pane" aria-label="Nguồn trong sổ tay" onKeyDown={(event) => {
@@ -386,7 +352,7 @@ export default function App() {
         <a className="button outline" href={handbook} target="_blank" rel="noreferrer">Mở Sổ tay Sinh viên (PDF)</a></div>
     </Dialog>}
     {dialog === 'clear' && <Dialog title="Xóa lịch sử?" onClose={() => setDialog(null)}>
-      <div className="dialog-body"><p>Các câu hỏi đã lưu trên trình duyệt này sẽ bị xóa.</p>
+      <div className="dialog-body"><p>Các cuộc trò chuyện đã lưu trên trình duyệt này sẽ bị xóa.</p>
         <div className="actions"><button className="button outline" onClick={() => setDialog(null)}>Hủy</button>
           <button className="button danger" onClick={clearHistory}>Xóa lịch sử</button></div></div>
     </Dialog>}
