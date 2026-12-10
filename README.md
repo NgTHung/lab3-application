@@ -7,7 +7,7 @@ built on RAPTOR collapsed-tree retrieval.
 backend/     FastAPI + RAPTOR pipeline (Python, uv)
   app/         API (routes.py), contract (schemas.py), services/ (pipeline, retrievers, llm, mock)
   indexing/    offline: extract.py -> chunk.py -> build_tree.py
-  eval/        run_eval.py (calls pipeline.answer directly, no HTTP)
+  eval/        run_eval.py (calls the pipeline directly, no HTTP), prepare_handbook_qa.py
 frontend/    Vite + React + TanStack Query, typed client generated from the contract
 contracts/   openapi.json (generated), qa.example.jsonl (test-set line format)
 ```
@@ -123,16 +123,29 @@ If the model uses the whole limit on thinking and writes no answer, `/ask` retur
 
 ## Evaluation
 
-Put the test set in `backend/eval/data/qa.jsonl` using the format in `contracts/qa.example.jsonl`, then:
+The test set is `data/QA_handbook(face, web).json`: 24 answerable questions and 6 the handbook does
+not answer (later fees and dates, amounts it never states). Convert it to the line format in
+`contracts/qa.example.jsonl`, then run it:
 
 ```powershell
 cd backend
-uv run python -m eval.run_eval --modes raptor,flat
-# also: --modes raptor,flat,bm25,hybrid
+uv run python -m eval.prepare_handbook_qa        # -> eval/data/handbook_qa.jsonl
+uv run python -m eval.run_eval --qa eval/data/handbook_qa.jsonl --modes raptor,flat --repeats 3
+# also: --modes raptor,flat,bm25,hybrid; LLM_MODEL=... to try another reader
 ```
 
-Results go to `backend/eval/results/{mode}_{index_version}.jsonl`, with the full response per question.
-The script prints gold-page recall and refusal accuracy.
+Questions go through `Pipeline.stream` one at a time, with the modes alternating question by
+question so a provider slowdown hits every mode alike. Results go to
+`backend/eval/results/{tag}_{index_version}.jsonl` (full response per question, mode and repeat).
+The script prints, per mode: gold-page recall over all retrieved nodes and over leaves only,
+refusals, numbers in the answer found in neither the context nor the question, and first-token and
+total latency. A computed number (such as an average) is also flagged, so check flagged answers by
+hand. A partial answer that says one part is not covered counts as a refusal. A refusal is detected
+only by the phrase "Sổ tay không đề cập", so an answer that declines in other words (e.g. "Sổ tay
+không nêu mức lệ phí") counts as answered; read the unanswerable answers to check.
+
+To compare readers on the same retrieved context, interleaved:
+`uv run python -m scripts.reasoning_bench --qa eval/data/handbook_qa.jsonl --models zai-org/GLM-5.3-Flash,Qwen/Qwen4-35B-A3B --variants effort_high --repeats 2`.
 
 ## Demo build: one process, one URL
 

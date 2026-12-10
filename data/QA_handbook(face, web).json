@@ -1,0 +1,2077 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "hcmus-handbook-2023-2024-qa30-v2",
+  "title": "HCMUS 2023–2024 Student Handbook QA — source-linked draft",
+  "created_date": "2026-12-08",
+  "institution": "Trường Đại học Khoa học tự nhiên, Đại học Quốc gia TP.HCM (HCMUS)",
+  "language": "vi",
+  "intended_use": "Pilot/evaluation examples for RAPTOR handbook QA; not an official student-advising service or current-policy dataset.",
+  "reference_edition": "2023-2024",
+  "status": "answerable_items_team_reviewed_unanswerable_items_pending_review",
+  "human_annotation_claim": false,
+  "collection_method": "Read-only Computer Use in Chrome: Google discovery, direct public Facebook group post reading, official HCMUS publication and admissions FAQ; official PDF saved through browser and checked locally. No Facebook API, automated scraping or messages/posts.",
+  "counts": {
+    "items": 30,
+    "facebook_question_intents": 12,
+    "official_faq_question_intents": 2,
+    "handbook_authored_questions": 10,
+    "hard_candidates": 8,
+    "unanswerable": 6
+  },
+  "data_policy": {
+    "personal_fields": "No author names, profile URLs, account IDs, student IDs or personal contact details retained. Public post permalink is retained for provenance.",
+    "source_role": "Facebook/FAQ establish question intent. Only the dated handbook supplies reference-answer evidence. Social comments do not define gold.",
+    "temporal_warning": "Collection in 2026 does not make historical 2023–2024 rules current. Every question explicitly scopes its answer to the older handbook.",
+    "license": "Rights remain with original publishers; no new license is asserted for the handbook or Facebook content. Review source permissions before public redistribution.",
+    "evidence_text": "Only short relevant passages are included, not full posts or full handbook pages.",
+    "human_review": "Team should verify answers, edition applicability, difficult scenarios and evaluation rubrics before treating these as independently adjudicated gold."
+  },
+  "evaluation_guidance": {
+    "corpus": "Index the full frozen handbook PDF; do not index reference answers, keypoints or evidence excerpts when measuring retrieval. Evidence is for offline evaluation only.",
+    "split": "No train/validation/test split is assigned. Items sharing a source post or rule should remain grouped if a split is created; do not tune on this pilot and later call it untouched test data.",
+    "difficulty": "hard_candidate means multi-part/multi-page reasoning by construction, not measured model difficulty.",
+    "scoring": "Evaluate keypoint coverage and evidence citation/page correctness; lexical exact match alone is unsuitable for long Vietnamese answers.",
+    "source_join": "question_source_ids link to sources[].id. Every item also includes direct source_links and per-page evidence URLs.",
+    "evidence_coordinates": "Offsets address the pypdf-extracted page text after Unicode-preserving whitespace collapse, not raw PDF bytes.",
+    "unanswerable": "Items 25-30 ask for values the 2023-2024 handbook does not contain. The correct response states that the handbook does not cover it and gives no number. absence_check records the patterns searched; nearest pages are related text a retriever is likely to return, not evidence for an answer."
+  },
+  "excluded_sources": [
+    {
+      "url": "https://ttpc.hcmus.edu.vn/tra-loi-cau-a/",
+      "reason": "Official page explicitly labels its answer as interface-test placeholder with no substantive legal meaning; excluded from gold and question set."
+    },
+    {
+      "url": "https://stsv.hcmus.edu.vn/quy-che-hoc-vu",
+      "reason": "Returned 404 at collection time; not used as evidence."
+    }
+  ],
+  "sources": [
+    {
+      "id": "handbook",
+      "type": "official_handbook_pdf",
+      "title": "Sổ tay Sinh viên năm học 2023–2024, Trường Đại học Khoa học tự nhiên, ĐHQG-HCM",
+      "url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+      "publication_page_url": "https://hcmus.edu.vn/so-tay-sinh-vien-online-nam-hoc-2023-2024/",
+      "publication_date": "2023-09-05",
+      "publisher": "Trường Đại học Khoa học tự nhiên, ĐHQG-HCM",
+      "accessed_date": "2026-12-08",
+      "access_method": "Computer Use: Chrome PDF viewer; downloaded through Save As, then extracted locally with pypdf 7.3.1",
+      "sha256": "aa970e49eddd6243ec82e34db42fc86b6f00519ee3f37afec4c2ee3700d051fc",
+      "bytes": 8707594,
+      "pdf_page_count": 156,
+      "edition": "2023-2024",
+      "authority_role": "sole reference-answer authority for this historical handbook task",
+      "verification_status": "downloaded_and_read",
+      "numbering": "pdf_page is 1-based; printed_page is footer number, usually pdf_page - 1. Cover has no printed page."
+    },
+    {
+      "id": "official_faq",
+      "type": "official_university_faq",
+      "url": "https://tuyensinh.hcmus.edu.vn/cau-hoi-thuong-gap/",
+      "title": "Câu hỏi thường gặp — Cổng thông tin tuyển sinh HCMUS",
+      "accessed_date": "2026-12-08",
+      "verification_status": "page_read_via_computer_use",
+      "edition_scope": "Live page includes 2026 admissions; used only as question-intent source, not as authority for historical 2023–2024 answers.",
+      "observed_question_topics": [
+        "How many campuses does the school have, and where will students study?",
+        "What are the living and accommodation conditions in the dormitory?"
+      ]
+    },
+    {
+      "id": "fb01",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/7445917918797609/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Đăng ký tối thiểu và số tín chỉ phải đạt để tránh cảnh báo",
+      "short_observed_excerpt": "1 kì được đăng kí tối thiểu là bao nhiêu tín chỉ",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb02",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/29129358936693528/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Ngoại lệ số tín chỉ tích lũy để không bị cảnh báo vì đạt ít tín chỉ",
+      "short_observed_excerpt": "1 kỳ mình phải học đủ 7 tín chỉ",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb03",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/7119045364818201/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Ốm nhập viện, hoãn thi cuối kỳ, giấy tờ, nơi nộp và điểm I",
+      "short_observed_excerpt": "hoãn thi cuối kì vì lí do ốm đau nhập viện",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb04",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/6989871604402245/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Hoãn kiểm tra giữa kỳ liên hệ giảng viên hay Phòng Đào tạo",
+      "short_observed_excerpt": "hoãn thi giữa kỳ mình gửi đơn cho giảng viên hay pdt",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb05",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/10024318140957561/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Sau khi hoãn thi có phải đăng ký lại môn không",
+      "short_observed_excerpt": "Nếu xin hoãn thi, mình bắt buộc phải đăng ký môn đó",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb06",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/26218937114402406/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Nộp phúc khảo tại Phòng Khảo thí và thời điểm nộp",
+      "short_observed_excerpt": "Mình gửi đơn phúc khảo lên phòng khảo thí ở Linh Trung",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb07",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/4966306030092156/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Phân biệt học lại và học cải thiện",
+      "short_observed_excerpt": "Học cải thiện với Học lại khác giống nhau như nào",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb08",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/27787033140926121/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Học cải thiện trong kỳ có loại trừ cơ hội học bổng không",
+      "short_observed_excerpt": "e có đk cải thiện 1 học phần của học kì trước",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb09",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/27173287208967387/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Ưu tiên học lực Xuất sắc/rèn luyện Khá hay học lực Giỏi/rèn luyện Xuất sắc",
+      "short_observed_excerpt": "[học lực Xuất sắc, drl Khá] và [học lực Giỏi, drl Xuất sắc]",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb10",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/28390611883901574/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Tính điểm rèn luyện cả năm với HK1 70 và HK2 80",
+      "short_observed_excerpt": "hk1 được 70đrl, hk2 được 80đrl",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb11",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/24591866353776165/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Điểm rèn luyện và hạ hạng bằng tốt nghiệp",
+      "short_observed_excerpt": "đrl có ảnh hưởng đến xếp loại bằng tốt nghiệp hay hạ bằng",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    },
+    {
+      "id": "fb12",
+      "type": "facebook_public_group_post",
+      "url": "https://www.facebook.com/groups/SV.HCMUS/posts/27729848149977954/",
+      "group_name": "TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN - ĐHQG TP. HCM",
+      "group_vanity": "SV.HCMUS",
+      "group_visibility_observed": "public",
+      "accessed_date": "2026-12-08",
+      "verification_status": "post_body_read_via_computer_use",
+      "observed_question_topic": "Có được đăng ký 24 tín chỉ mỗi kỳ không",
+      "short_observed_excerpt": "Trường mình có cho học 24 tín/kì không ạ?",
+      "author_fields_collected": false,
+      "answer_authority": false,
+      "publication_date": null,
+      "publication_date_note": "Exact ISO date not recorded. Do not infer it from Google relative dates.",
+      "adaptation_note": "Question is paraphrased and explicitly scoped to the 2023–2024 handbook. Comments are not treated as gold; later policy changes may differ."
+    }
+  ],
+  "items": [
+    {
+      "id": "HCMUS2324-01",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, một học kỳ chính sinh viên đại trà và sinh viên chương trình Tiên tiến/Liên kết/Chất lượng cao phải đăng ký ít nhất bao nhiêu tín chỉ?",
+      "answer": "Đại trà: tối thiểu 14 tín chỉ, không kể Giáo dục quốc phòng, Giáo dục thể chất và Ngoại ngữ tổng quát. Tiên tiến, Liên kết, Chất lượng cao: tối thiểu 10 tín chỉ. Muốn đăng ký dưới mức tối thiểu trong trường hợp đặc biệt phải có đơn, được Khoa đồng ý và Hiệu trưởng chấp thuận.",
+      "answer_keypoints": [
+        "Đại trà 14 tín chỉ và nêu các học phần không tính",
+        "Tiên tiến/Liên kết/CLC 10 tín chỉ",
+        "Ngoại lệ cần đơn, Khoa đồng ý, Hiệu trưởng chấp thuận"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb01"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/7445917918797609/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        56
+      ],
+      "supporting_printed_pages": [
+        55
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 56,
+          "printed_page": 55,
+          "section_or_rule": "Quy chế đào tạo, Điều 7 khoản 2a",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=56",
+          "excerpt": "a) Số tín chỉ đăng ký học tối thiểu trong học kỳ: - Đối với chương trình Tiên tiến, Liên kết, Chất lượng cao: tối thiểu là 10 tín chỉ. - Đối với chương trình đại trà: tối thiểu là 14 tín chỉ (không kể Giáo dục quốc phòng, Giáo dục thể chất và Ngoại ngữ tổng quát). b) Số tín chỉ đăng ký học tối đa trong học kỳ chính: - Đối với chương trình Tiên tiến, Liên kết, Chất lượng cao: tối đa là 22 tín chỉ. - Đối với chương trình đại trà: tối đa là 25 tín chỉ. - Số",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 741,
+          "normalized_char_end": 1199,
+          "page_text_sha256": "a2a65ee78dfa3a0cc5f5f7c9c00e21667e075e8a856ab59254d78f7f9bb2f18d",
+          "id": "HCMUS2324-01-E1"
+        },
+        {
+          "pdf_page": 56,
+          "printed_page": 55,
+          "section_or_rule": "Điều 7 khoản 2b",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=56",
+          "excerpt": "Trong trường hợp đặc biệt sinh viên muốn đăng ký vượt quá số tín chỉ tối đa hoặc ít hơn số tín chỉ tối thiểu trong một học kỳ thì phải có đơn đề nghị, được Khoa đồng ý và Hiệu trưởng chấp thuận. c) Đối với sinh viên học cùng lúc hai chương trình, tổng số tín chỉ đăng ký tối đa",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1259,
+          "normalized_char_end": 1536,
+          "page_text_sha256": "a2a65ee78dfa3a0cc5f5f7c9c00e21667e075e8a856ab59254d78f7f9bb2f18d",
+          "id": "HCMUS2324-01-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-02",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, đạt ít hơn 7 tín chỉ trong học kỳ chính có luôn bị cảnh báo học tập không? Có ngưỡng tích lũy nào được ngoại lệ?",
+      "answer": "Đạt dưới 7 tín chỉ trong học kỳ là một căn cứ cảnh báo, ngoại trừ sinh viên đã tích lũy tối thiểu 130 tín chỉ. Ngoại lệ này chỉ áp dụng căn cứ số tín chỉ; sinh viên vẫn có thể bị cảnh báo theo điều kiện điểm trung bình.",
+      "answer_keypoints": [
+        "Ngưỡng dưới 7 tín chỉ đạt trong kỳ",
+        "Ngoại lệ đã tích lũy ít nhất 130 tín chỉ",
+        "Không miễn các căn cứ cảnh báo khác"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb02"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/29129358936693528/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        66
+      ],
+      "supporting_printed_pages": [
+        65
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 66,
+          "printed_page": 65,
+          "section_or_rule": "Điều 16 khoản 1",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=66",
+          "excerpt": "1. Cuối mỗi học kỳ chính, sinh viên được cảnh báo học tập nếu thuộc một trong hai trường hợp như sau: a) Tổng số tín chỉ đạt trong học kỳ nhỏ hơn 7 tín chỉ (ngoại trừ sinh viên đã đạt tối thiểu 130 tín chỉ tích lũy). b) Điểm trung bình chung học tập học kỳ liền kề trước đó dưới 3,0 hoặc điểm trung bình chung học tập của 2 học kỳ liền kề trước đó dưới 4,0. 2. Sinh viên bị buộc thôi học trong các trường hợp sau: a) Không hoàn thành nghĩa vụ học phí đúng thời gian quy định của trường; b) Tự ý bỏ học hoặc bỏ thi từ một học kỳ chính trở lên; c) Được cảnh báo học tập lần thứ ba liên tiếp; d) Bị kỷ luật ở mức bị buộc thôi học theo quy định hiện",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 156,
+          "normalized_char_end": 801,
+          "page_text_sha256": "34968601eb8bb2891621ebb09de58f8ec0dea6fd36607a91b71ac664fce72774",
+          "id": "HCMUS2324-02-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-03",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, bị ốm nhập viện không thể dự thi cuối kỳ thì cần nộp gì, cho đơn vị nào, trong thời hạn nào? Nếu được duyệt thì có bị điểm 0 không?",
+      "answer": "Sinh viên có lý do chính đáng được xem xét hoãn thi. Cần hoàn tất học phí học kỳ, nộp đơn nêu rõ lý do và giấy tờ xác nhận cần thiết cho Phòng Đào tạo trong 5 ngày làm việc kể từ ngày thi. Nếu được duyệt thì học phần ghi điểm I và không bị điểm 0 ở học kỳ đó.",
+      "answer_keypoints": [
+        "Được xem xét, không tự động chấp thuận",
+        "Hoàn tất học phí; đơn và giấy tờ xác nhận",
+        "Phòng Đào tạo; 5 ngày làm việc kể từ ngày thi",
+        "Điểm I, không phải điểm 0 nếu được duyệt"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb03"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/7119045364818201/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        62
+      ],
+      "supporting_printed_pages": [
+        61
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 1",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "1. Những trường hợp đột xuất và có lý do chính đáng (ví dụ như: ốm đau, tai nạn, hoàn cảnh khó khăn đột xuất) không thể dự thi cuối học kỳ, sinh viên sẽ được xem xét giải quyết cho hoãn thi. 2. Điểm của học phần hoãn thi được ký hiệu I (điểm I). Để được nhận điểm I, sinh viên",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 3,
+          "normalized_char_end": 279,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-03-E1"
+        },
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 2–3",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "2. Điểm của học phần hoãn thi được ký hiệu I (điểm I). Để được nhận điểm I, sinh viên phải hoàn tất học phí học kỳ và nộp đơn trình bày rõ lý do xin hoãn thi học phần cùng các giấy tờ xác nhận cần thiết cho Phòng đào tạo trong vòng 05 ngày làm việc kể từ ngày thi để được xem xét. 3. Sinh viên sẽ không bị điểm không (0) đối với học phần được xét nhận điểm I ở học kỳ đó. Sinh viên phải nộp đơn đăng ký học lại học phần hoãn thi trong vòng một năm học tiếp theo. Sinh viên không phải đóng học phí học phần được điểm I khi được xét đăng ký học lại học phần này. 4. Đối với kiểm tra lấy điểm quá trình, trong trường hợp sinh viên vắng kiểm tra có lý",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 194,
+          "normalized_char_end": 841,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-03-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-04",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, vắng kiểm tra giữa kỳ có lý do chính đáng thì liên hệ giảng viên hay Phòng Đào tạo để được kiểm tra lại?",
+      "answer": "Với kiểm tra lấy điểm quá trình, giảng viên phụ trách chủ động giải quyết cho kiểm tra lại nếu vắng có lý do chính đáng. Thời điểm kiểm tra lại phải trước ngày thi cuối học kỳ của học phần. Không áp nguyên thủ tục nộp đơn hoãn thi cuối kỳ cho mọi bài kiểm tra quá trình.",
+      "answer_keypoints": [
+        "Giảng viên phụ trách",
+        "Có lý do chính đáng",
+        "Kiểm tra lại trước ngày thi cuối học kỳ"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb04"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/6989871604402245/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        62
+      ],
+      "supporting_printed_pages": [
+        61
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "4. Đối với kiểm tra lấy điểm quá trình, trong trường hợp sinh viên vắng kiểm tra có lý do chính đáng thì giảng viên phụ trách giảng dạy sẽ chủ động giải quyết cho sinh viên được kiểm tra lại vào thời điểm khác trong khoảng thời gian trước ngày thi cuối học kỳ của học phần đó. Điểm thành phần của học phần hoãn thi sẽ không được bảo lưu. Điều 13. Công nhận kết quả học tập và chuyển đổi",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 755,
+          "normalized_char_end": 1141,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-04-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-05",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sau khi được duyệt hoãn thi và ghi điểm I, em có phải đăng ký học lại môn đó không, thời hạn bao lâu và có phải đóng lại học phí không?",
+      "answer": "Phải nộp đơn đăng ký học lại học phần hoãn thi trong vòng một năm học tiếp theo. Khi được xét đăng ký học lại học phần có điểm I, sinh viên không phải đóng học phí học phần đó. Điểm thành phần của học phần hoãn thi không được bảo lưu.",
+      "answer_keypoints": [
+        "Đăng ký học lại, không chỉ tự đến thi",
+        "Trong vòng một năm học tiếp theo",
+        "Không đóng học phí môn điểm I khi được xét đăng ký học lại",
+        "Điểm thành phần không bảo lưu"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb05"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/10024318140957561/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        62
+      ],
+      "supporting_printed_pages": [
+        61
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 3",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "3. Sinh viên sẽ không bị điểm không (0) đối với học phần được xét nhận điểm I ở học kỳ đó. Sinh viên phải nộp đơn đăng ký học lại học phần hoãn thi trong vòng một năm học tiếp theo. Sinh viên không phải đóng học phí học phần được điểm I khi được xét đăng ký học lại học phần này. 4. Đối với kiểm tra lấy điểm quá trình, trong trường hợp sinh viên vắng kiểm tra có lý do chính đáng thì giảng viên phụ trách",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 475,
+          "normalized_char_end": 880,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-05-E1"
+        },
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 4, câu cuối",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "Điểm thành phần của học phần hoãn thi sẽ không được bảo lưu. Điều 13. Công nhận",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1032,
+          "normalized_char_end": 1111,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-05-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-06",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, phúc khảo bài thi giữa kỳ và bài thi kết thúc học phần liên hệ ở đâu? Sổ tay có cho phép tự kết luận một ngày hạn nộp chung cho mọi đợt không?",
+      "answer": "Giữa kỳ: liên hệ trực tiếp giảng viên giảng dạy để giải đáp thắc mắc, khiếu nại. Thi kết thúc học phần: nộp đơn và đóng lệ phí tại Phòng Khảo thí và Đảm bảo chất lượng theo quy định của Trường. Đoạn trích trong sổ tay không nêu một ngày hạn nộp đơn chung; cần theo thông báo từng đợt. Mốc 15 ngày là thời gian tổ chức chấm và công bố sau ngày hết hạn nhận đơn, không phải 15 ngày để nộp đơn.",
+      "answer_keypoints": [
+        "Giữa kỳ gặp giảng viên",
+        "Cuối kỳ nộp đơn và lệ phí tại Phòng Khảo thí và ĐBCL",
+        "Không đánh đồng hạn chấm 15 ngày với hạn nộp đơn"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb06"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/26218937114402406/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        77
+      ],
+      "supporting_printed_pages": [
+        76
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 77,
+          "printed_page": 76,
+          "section_or_rule": "Quy định khảo thí, Điều 12.1–12.4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=77",
+          "excerpt": "Điều 12. Chấm phúc khảo 12.1. Đối với bài thi giữa kỳ: sinh viên liên hệ trực tiếp giảng viên giảng dạy để được giải đáp thắc mắc, khiếu nại. 12.2. Đối với bài thi kết thúc học phần: Sinh viên có quyền đề nghị chấm phúc khảo kết quả thi kết thúc học phần. Sinh viên nộp đơn phúc khảo và đóng lệ phí phúc khảo tại Phòng Khảo thí và ĐBCL theo quy định của Trường. 12.3. Thời hạn chấm phúc khảo: trong thời gian 15 ngày kể từ ngày hết hạn nhận đơn phúc khảo, Phòng Khảo thí và ĐBCL có trách nhiệm tổ chức chấm phúc khảo và công bố điểm cho sinh viên. 12.4. Điểm phúc khảo là kết quả cuối cùng của học phần và phải gửi về các đơn vị có liên quan trong vòng 01 tuần kể từ ngày hoàn tất công tác chấm phúc khảo. Điều 13. Quản lý, lưu trữ điểm thi, bài thi 13.3. Phòng Khảo thí và ĐBCL có trách nhiệm công bố điểm cho từng sinh viên (thông qua tài khoản cá",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 382,
+          "normalized_char_end": 1231,
+          "page_text_sha256": "3372f6b614501a0d65a74591f64284eacb75eca0289b1bc17e4d2af37d17e72a",
+          "id": "HCMUS2324-06-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Phần hỏi về hạn được mở rộng từ câu hỏi thực tế; không lấy hạn của thông báo 2025–2026 áp vào 2023–2024."
+      ]
+    },
+    {
+      "id": "HCMUS2324-07",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, học lại và học cải thiện khác nhau như thế nào? Nếu rớt học phần tự chọn thì có bắt buộc học lại đúng môn đó không?",
+      "answer": "Học lại áp dụng khi điểm học phần chưa đạt; với học phần bắt buộc dưới 5,0 phải đăng ký học lại. Với tự chọn dưới 5,0 có thể học lại môn đó hoặc chọn học phần tự chọn khác theo chương trình. Học cải thiện dành cho môn đã đạt nhưng muốn cải thiện điểm, phải đăng ký học lại và nộp học phí; điểm lần học cuối là điểm chính thức.",
+      "answer_keypoints": [
+        "Học lại: chưa đạt; bắt buộc dưới 5 phải học lại",
+        "Tự chọn được chọn môn khác theo chương trình",
+        "Cải thiện: môn đã đạt; đăng ký và nộp học phí",
+        "Điểm lần học cuối là chính thức"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb07"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/4966306030092156/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        63
+      ],
+      "supporting_printed_pages": [
+        62
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 63,
+          "printed_page": 62,
+          "section_or_rule": "Điều 14 khoản 1–2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=63",
+          "excerpt": "Điều 14. Học lại và học cải thiện điểm 1. Học lại a) Sinh viên có điểm học phần không đạt phải đăng ký học lại, điểm lần học cuối là điểm chính thức của học phần b) Đối với các học phần bắt buộc có điểm học phần dưới năm (5,0) sinh viên phải đăng ký học lại. c) Đối với các học phần tự chọn có điểm học phần dưới năm (5,0) sinh viên được phép đăng ký học lại học phần đó hoặc chọn học phần khác thay thế trong số các học phần tự chọn được quy định cho mỗi chương trình đào tạo. 2. Học cải thiện điểm a) Đối với các học phần đã đạt nhưng muốn cải thiện điểm thì sinh viên phải đăng ký học lại và nộp học phí theo quy định. Điểm lần học cuối là điểm chính thức của học phần. b) Tùy vào điều kiện giảng dạy thực tế đối các các học phần, Trường sẽ quy định cụ thể các học phần không được học cải thiện (nếu có). c) Điểm cải thiện không được sử dụng vào việc tính điểm trung bình học kỳ để xét học bổng khuyến khích học tập nhưng được tính vào điểm trung bình và điểm trung bình tích lũy. Điều 15. Đánh giá kết quả học tập theo học kỳ, năm học, khóa học",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 125,
+          "normalized_char_end": 1173,
+          "page_text_sha256": "c3f169c6c8197468bb957dd00e7ad7a8ebf99ba2fe706eaa60a07e1bfbadfdc7",
+          "id": "HCMUS2324-07-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Câu nguồn cũng hỏi thủ tục sau học lại; phần không có quy định trực tiếp trong sổ tay không được suy đoán từ bình luận."
+      ]
+    },
+    {
+      "id": "HCMUS2324-08",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, có một môn học cải thiện trong kỳ thì có tự động mất cơ hội học bổng khuyến khích không? Điểm cải thiện được dùng thế nào?",
+      "answer": "Không có quy định tự động loại chỉ vì đăng ký học cải thiện. Điểm cải thiện không dùng vào điểm trung bình học kỳ xét học bổng, nhưng được tính vào điểm trung bình và điểm trung bình tích lũy theo quy chế. Sinh viên vẫn phải thỏa riêng các điều kiện về điểm xét học bổng, rèn luyện, số tín chỉ được tính, học phí và kỷ luật; không thể cộng tín chỉ cải thiện vào tín chỉ xét học bổng một cách mặc định.",
+      "answer_keypoints": [
+        "Không tự động bị loại chỉ do đăng ký cải thiện",
+        "Điểm cải thiện không dùng xét học bổng",
+        "Vẫn tính vào điểm trung bình và trung bình tích lũy",
+        "Phải kiểm tra riêng tín chỉ xét và các điều kiện khác"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb08"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/27787033140926121/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        63,
+        129,
+        130
+      ],
+      "supporting_printed_pages": [
+        62,
+        128,
+        129
+      ],
+      "page_span": 67,
+      "handbook_evidence": [
+        {
+          "pdf_page": 63,
+          "printed_page": 62,
+          "section_or_rule": "Điều 14 khoản 2c",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=63",
+          "excerpt": "c) Điểm cải thiện không được sử dụng vào việc tính điểm trung bình học kỳ để xét học bổng khuyến khích học tập nhưng được tính vào điểm trung bình và điểm trung bình tích lũy. Điều 15. Đánh giá kết quả học tập theo học kỳ, năm học, khóa học 1. Kết",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 933,
+          "normalized_char_end": 1180,
+          "page_text_sha256": "c3f169c6c8197468bb957dd00e7ad7a8ebf99ba2fe706eaa60a07e1bfbadfdc7",
+          "id": "HCMUS2324-08-E1"
+        },
+        {
+          "pdf_page": 129,
+          "printed_page": 128,
+          "section_or_rule": "Quy định học bổng, Điều 1",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=129",
+          "excerpt": "Điểm trung bình xét học bổng trong kỳ được tính từ điểm thi kết thúc học phần lần thứ nhất, không bao gồm điểm I và điểm các học phần không được tính vào điểm trung bình theo Quy chế đào tạo trình độ Đại học hiện hành của Trường. - Số tín chỉ đăng ký tối thiểu là số tín chỉ của các học phần đăng ký học trong kỳ. - Số tín chỉ xét học bổng là số tín chỉ của các học phần tham gia vào việc tính Điểm trung bình xét học bổng. - Trong kỳ xét học bổng, SV không có bất kỳ điểm thi kết thúc học phần nào dưới 5.0",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 631,
+          "normalized_char_end": 1138,
+          "page_text_sha256": "fd5098d8382f6183c79d4f93b1e76c34e0879d04d78d1e468a4ac80d8cd15e41",
+          "id": "HCMUS2324-08-E2"
+        },
+        {
+          "pdf_page": 130,
+          "printed_page": 129,
+          "section_or_rule": "Học bổng, Điều 2 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=130",
+          "excerpt": "2. Điều kiện về số tín chỉ tối thiểu xét học bổng: Sinh viên có số tín chỉ đăng ký trong kỳ xét học bổng được xác định như sau: + Đối với SV ĐHCQ các CTĐA: số tín chỉ đăng ký tối thiểu 10 tín chỉ/học kỳ và số tín chỉ của các học phần tham gia vào việc tính Điểm trung bình xét học bổng phải từ 8 tín chỉ trở lên. + Đối với SV ĐHCQ: số tín chỉ đăng ký tối thiểu 14 tín chỉ /học kỳ và số tín chỉ của các học phần tham gia vào việc tính Điểm trung bình xét học bổng phải từ 12 tín chỉ trở lên. + Trong trường hợp do nguyên nhân khách quan khi có từ 2/3 SV trở lên của ngành/khóa có số tín chỉ đăng ký và số tín chỉ của các",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 766,
+          "normalized_char_end": 1385,
+          "page_text_sha256": "35d19503e9817fce62818929bb844fe30d949f4ba7d830680a15468b51978178",
+          "id": "HCMUS2324-08-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-09",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, A có học lực Xuất sắc nhưng rèn luyện Khá, B có học lực Giỏi nhưng rèn luyện Xuất sắc; ai có loại học bổng cao hơn nếu cả hai thỏa các điều kiện còn lại?",
+      "answer": "A chỉ đáp ứng mức học bổng Khá do rèn luyện Khá. B đáp ứng học bổng Giỏi do điểm xét học bổng từ 8,0 và rèn luyện từ Tốt trở lên. Vì vậy B có loại học bổng cao hơn. Việc thực nhận còn phụ thuộc quỹ và thứ tự phân bổ; học lực cao không tự động bảo đảm nhận học bổng.",
+      "answer_keypoints": [
+        "A: học bổng Khá",
+        "B: học bổng Giỏi; B xếp loại học bổng cao hơn",
+        "Không bảo đảm có suất chỉ từ phân loại"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb09"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/27173287208967387/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        131,
+        132
+      ],
+      "supporting_printed_pages": [
+        130,
+        131
+      ],
+      "page_span": 1,
+      "handbook_evidence": [
+        {
+          "pdf_page": 131,
+          "printed_page": 130,
+          "section_or_rule": "Học bổng, bảng Điều 3 khoản 1",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=131",
+          "excerpt": "Điều 3: Phân loại; Phân bổ học bổng 1. Phân loại học bổng: Loại học bổng Điểm trung bình xét học bổng Xếp loại rèn luyện Xuất sắc >=9.0 Xuất sắc Giỏi >=8.0 từ Tốt trở lên Khá >=7.0 từ Khá trở lên",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 965,
+          "normalized_char_end": 1160,
+          "page_text_sha256": "8c65f90df04dfd1c798be5ecc52e8bea1af01eac8ea25c9c70768c9b56248a24",
+          "id": "HCMUS2324-09-E1"
+        },
+        {
+          "pdf_page": 132,
+          "printed_page": 131,
+          "section_or_rule": "Điều 3 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=132",
+          "excerpt": "2. Phân bổ học bổng: - Số lượng suất học bổng được xác định dựa trên tổng giá trị quỹ học bổng theo tình hình thực tế tài chính trong học kỳ và được Hiệu trưởng phê duyệt. - Số lượng SV nhận học bổng được xác định theo tỷ lệ SV từng khóa của từng ngành đào tạo và xếp theo thứ tự từ loại học bổng xuất sắc trở xuống cho đến hết số suất học bổng đã được xác định. - Đối với trường hợp các SV thuộc cùng loại học bổng, Điểm trung bình xét học bổng của học kỳ được dùng làm cơ sở để xét độ ưu tiên. Trong trường hợp các SV đạt cùng loại học bổng và Điểm trung bình xét học bổng bằng nhau thì Điểm rèn luyện được dùng để xét độ ưu tiên. Trong trường hợp các SV đạt cùng loại học bổng, Điểm trung bình xét học bổng bằng nhau, Điểm rèn luyện bằng nhau thì số tín chỉ đăng ký trong kỳ",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 4,
+          "normalized_char_end": 781,
+          "page_text_sha256": "78c043fb3a8cdf20fded8969f7d09379571199c17630f179d1dcc9034dbaadd2",
+          "id": "HCMUS2324-09-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Giả định học lực được hỏi tương ứng ngưỡng điểm trung bình xét học bổng và đã thỏa điều kiện khác."
+      ]
+    },
+    {
+      "id": "HCMUS2324-10",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên chương trình có hai học kỳ chính đạt rèn luyện 70 ở học kỳ 1 và 80 ở học kỳ 2 thì cả năm được bao nhiêu điểm, xếp loại gì?",
+      "answer": "Điểm rèn luyện năm học là trung bình cộng các học kỳ chính: (70 + 80)/2 = 75. Mức 75 nằm trong khoảng 65–79 nên xếp loại Khá.",
+      "answer_keypoints": [
+        "Trung bình các học kỳ chính",
+        "75 điểm",
+        "Khá theo khoảng 65–79"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb10"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/28390611883901574/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        106
+      ],
+      "supporting_printed_pages": [
+        105
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 106,
+          "printed_page": 105,
+          "section_or_rule": "Rèn luyện, Điều 6 khoản 1–2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=106",
+          "excerpt": "Điều 6. Thời gian và cách tính kết quả 1. Việc đánh giá kết quả rèn luyện của sinh viên được tiến hành định kỳ theo học kỳ chính thức, năm học và toàn khóa học. 2. Điểm rèn luyện của năm học là trung bình cộng của điểm rèn luyện các học kỳ chính của năm học đó. 3. Điểm rèn luyện toàn khóa học là trung bình cộng của điểm rèn luyện các học kỳ chính của khóa học tính đến thời điểm sinh viên được công nhận hoàn tất chương trình đào tạo. Chương III PHÂN LOẠI KẾT QUẢ RÈN LUYỆN Điều 7. Phân",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 4,
+          "normalized_char_end": 492,
+          "page_text_sha256": "8045ea2d73e4bf5376c6e356989ab8731f87eb5969132459f0b13cd60aa2c1f8",
+          "id": "HCMUS2324-10-E1"
+        },
+        {
+          "pdf_page": 106,
+          "printed_page": 105,
+          "section_or_rule": "Điều 7 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=106",
+          "excerpt": "2. Phân loại kết quả rèn luyện: a) Từ 90 đến 100 điểm: loại Xuất sắc. b) Từ 80 đến 89 điểm: loại Tốt. c) Từ 65 đến 79 điểm: loại Khá. d) Từ 50 đến 64 điểm: loại Trung bình. e) Từ 35 đến 49 điểm: loại Yếu. f) Dưới 35 điểm: loại Kém. Điều 8. Phân loại sinh viên để đánh giá 1. Trong thời gian sinh viên bị kỷ luật mức khiển trách, kết quả",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 607,
+          "normalized_char_end": 943,
+          "page_text_sha256": "8045ea2d73e4bf5376c6e356989ab8731f87eb5969132459f0b13cd60aa2c1f8",
+          "id": "HCMUS2324-10-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-11",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, điểm rèn luyện thấp có trực tiếp làm hạ hạng bằng tốt nghiệp không? Có trường hợp liên quan kỷ luật cần phân biệt không?",
+      "answer": "Hạng tốt nghiệp căn cứ điểm trung bình tích lũy toàn khóa. Quy định không nói chỉ riêng điểm rèn luyện thấp tự động hạ hạng bằng. Tuy nhiên rèn luyện yếu/kém hai học kỳ chính liên tiếp lần đầu dẫn đến xem xét kỷ luật cảnh cáo; nếu thực tế bị kỷ luật từ cảnh cáo trở lên, hạng tốt nghiệp loại Giỏi hoặc Xuất sắc bị giảm một mức. Phải phân biệt điểm thấp, việc xem xét và quyết định kỷ luật thực tế.",
+      "answer_keypoints": [
+        "Hạng theo điểm trung bình tích lũy",
+        "Không tự động hạ bằng từ một điểm rèn luyện thấp",
+        "Yếu/kém hai kỳ liên tiếp lần đầu: xem xét cảnh cáo",
+        "Nếu thực tế kỷ luật cảnh cáo trở lên: Giỏi/Xuất sắc giảm một mức"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb11"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/24591866353776165/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        68,
+        109
+      ],
+      "supporting_printed_pages": [
+        67,
+        108
+      ],
+      "page_span": 41,
+      "handbook_evidence": [
+        {
+          "pdf_page": 68,
+          "printed_page": 67,
+          "section_or_rule": "Quy chế đào tạo, Điều 18 khoản 3",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=68",
+          "excerpt": "3. Hạng tốt nghiệp được xác định căn cứ vào điểm trung bình tích lũy toàn khoá được quy định tại điểm b khoản 2 Điều 15 của Quy chế này. Hạng tốt nghiệp của sinh viên có điểm trung bình tích lũy loại xuất sắc và giỏi sẽ bị giảm đi một mức nếu đã bị kỷ luật từ mức cảnh cáo trở lên trong thời gian học. 4. Kết quả học tập của sinh viên được ghi vào bảng điểm theo từng học phần và phát kèm theo bằng tốt nghiệp. 5. Sinh viên đã hết thời",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 270,
+          "normalized_char_end": 705,
+          "page_text_sha256": "34503f396c2e4f6e39a1c3d934f845f5e2c2ffc693526cdd1d06a138d866900a",
+          "id": "HCMUS2324-11-E1"
+        },
+        {
+          "pdf_page": 109,
+          "printed_page": 108,
+          "section_or_rule": "Rèn luyện, Điều 11 khoản 4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=109",
+          "excerpt": "4. Sinh viên bị xếp loại rèn luyện yếu, kém trong hai học kỳ chính liên tiếp lần thứ nhất thì xem xét kỷ luật ở mức độ cảnh cáo và nếu bị xếp loại rèn luyện yếu hai học kỳ chính liên tiếp lần thứ hai sẽ bị buộc thôi học.",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1554,
+          "normalized_char_end": 1774,
+          "page_text_sha256": "28155a8095033d674ce5ffca18676282441fb600f928ac5e7209699b5a05fc41",
+          "id": "HCMUS2324-11-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-12",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên có được đăng ký 24 tín chỉ trong một học kỳ chính không?",
+      "answer": "Với chương trình đại trà, 24 không vượt mức tối đa 25 tín chỉ học kỳ chính. Với Tiên tiến, Liên kết, Chất lượng cao, mức thông thường tối đa là 22 nên 24 vượt mức; trường hợp đặc biệt phải có đơn, Khoa đồng ý và Hiệu trưởng chấp thuận. Còn phải thỏa điều kiện học phần và kế hoạch đăng ký, không chỉ nhìn số tín chỉ.",
+      "answer_keypoints": [
+        "Đại trà: giới hạn 25 nên 24 không vượt",
+        "Tiên tiến/Liên kết/CLC: giới hạn 22",
+        "Ngoại lệ vượt mức cần phê duyệt"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "fb12"
+      ],
+      "source_links": [
+        "https://www.facebook.com/groups/SV.HCMUS/posts/27729848149977954/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        56
+      ],
+      "supporting_printed_pages": [
+        55
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 56,
+          "printed_page": 55,
+          "section_or_rule": "Điều 7 khoản 2b",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=56",
+          "excerpt": "b) Số tín chỉ đăng ký học tối đa trong học kỳ chính: - Đối với chương trình Tiên tiến, Liên kết, Chất lượng cao: tối đa là 22 tín chỉ. - Đối với chương trình đại trà: tối đa là 25 tín chỉ. - Số tín chỉ đăng ký học tối đa trong học kỳ hè là 12 tín chỉ - Trong trường hợp đặc biệt sinh viên muốn đăng ký vượt quá số tín chỉ tối đa hoặc ít hơn số tín chỉ tối thiểu trong một học kỳ thì phải có đơn đề nghị, được Khoa đồng ý và Hiệu trưởng chấp thuận. c) Đối với sinh viên học cùng lúc hai chương trình, tổng số tín chỉ đăng ký tối đa cho mỗi học kỳ chính là 37, mỗi học kỳ hè không vượt quá 15. 3. Điều chỉnh đăng ký học phần: theo",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1006,
+          "normalized_char_end": 1634,
+          "page_text_sha256": "a2a65ee78dfa3a0cc5f5f7c9c00e21667e075e8a856ab59254d78f7f9bb2f18d",
+          "id": "HCMUS2324-12-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-13",
+      "language": "vi",
+      "question": "Theo thông tin trong sổ tay 2023–2024, HCMUS có hai cơ sở thường được nhắc đến là những cơ sở nào?",
+      "answer": "Cơ sở 1 tại 227 Nguyễn Văn Cừ, Quận 5, TP.HCM; cơ sở 2 được sổ tay ghi là Thủ Đức – Dĩ An, trong khu vực ĐHQG-HCM. Đây là cách ghi địa danh của bản 2023–2024; câu hỏi không yêu cầu suy ra lịch học từng ngành.",
+      "answer_keypoints": [
+        "227 Nguyễn Văn Cừ, Quận 5, TP.HCM",
+        "Cơ sở Thủ Đức – Dĩ An",
+        "Không tự suy lịch học ngành từ số cơ sở"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "official_faq"
+      ],
+      "source_links": [
+        "https://tuyensinh.hcmus.edu.vn/cau-hoi-thuong-gap/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        7
+      ],
+      "supporting_printed_pages": [
+        6
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 7,
+          "printed_page": 6,
+          "section_or_rule": "Thông tin liên hệ Phòng Đào tạo, hai cơ sở",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=7",
+          "excerpt": "Cơ sở 1: 227 Nguyễn Văn Cừ, Q.5, TP.HCM Cơ sở 2: Thủ Đức - Dĩ An Phòng B.02 (028) 62884499 (ext 1200) Phòng 2.4, Tầng 2 Tòa nhà Điều hành (028) 38962821 6",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1473,
+          "normalized_char_end": 1627,
+          "page_text_sha256": "7c8f7904c910397f63f6f8b6442442aa96291735a024a7427d6f90ab22700d4e",
+          "id": "HCMUS2324-13-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Diễn đạt hẹp lại từ câu FAQ về số cơ sở và nơi học; giữ địa danh theo bản 2023–2024."
+      ]
+    },
+    {
+      "id": "HCMUS2324-14",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên học tại khu đô thị ĐHQG-HCM có được ở KTX ĐHQG không? Nếu thuộc diện được yêu cầu nội trú mà muốn ở ngoài thì cần gì?",
+      "answer": "Tất cả sinh viên đang học tại khu đô thị ĐHQG-HCM đều có thể nội trú KTX ĐHQG-HCM. Sổ tay yêu cầu sinh viên có hộ khẩu thường trú ở tỉnh/thành ngoài TP.HCM hoặc huyện ngoại thành TP.HCM phải nội trú; nếu không nội trú thì phải có đơn xin ngoại trú nêu lý do và địa chỉ cư trú. Không suy ra được bảo đảm có phòng chỉ từ quy định này.",
+      "answer_keypoints": [
+        "Sinh viên học khu đô thị có thể ở KTX",
+        "Nêu đúng nhóm được sổ tay yêu cầu nội trú",
+        "Ngoại trú cần đơn, lý do và địa chỉ",
+        "Không bảo đảm tự động có phòng"
+      ],
+      "question_origin": "paraphrased_real_question",
+      "question_source_ids": [
+        "official_faq"
+      ],
+      "source_links": [
+        "https://tuyensinh.hcmus.edu.vn/cau-hoi-thuong-gap/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        143
+      ],
+      "supporting_printed_pages": [
+        142
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 143,
+          "printed_page": 142,
+          "section_or_rule": "Mách nhỏ tân sinh viên: KTX/ngoại trú",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=143",
+          "excerpt": "NỘI TRÚ KÝ TÚC XÁ Tất cả sinh viên đang học tập tại khu đô thị ĐHQG-HCM đều có thể nội trú trong Ký túc xá (KTX) ĐHQG-HCM. Riêng sinh viên có hộ khẩu thường trú tại các tỉnh, thành phố ngoài TP.HCM và các huyện ngoại thành TP.HCM phải nội trú KTX ĐHQG-HCM. Nếu không nội trú trong KTX ĐHQG-HCM, sinh viên phải có Đơn xin ngoại trú, trong đó nêu lý do ngoại trú, kèm theo địa chỉ nơi cư trú. Khi có sự thay đổi nơi cư trú, phải báo địa chỉ mới cho Trường (thông qua Phòng Công tác Sinh viên) trong thời hạn 20 ngày. Không khuyến khích sinh viên ngoại trú tại Khu đô thị ĐHQG-HCM. ĐẢM BẢO HỢP ĐỒNG THUÊ VÀ ĐĂNG KÝ TẠM TRÚ KHI THUÊ NHÀ TRỌ Lưu ý với các sinh viên ở nhà thuê: nhất thiết phải đề nghị chủ nhà làm thủ tục tạm trú cho mình và phải có hợp đồng thuê trọ - cho dù ở ghép với người",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 693,
+          "normalized_char_end": 1481,
+          "page_text_sha256": "27df8d9e9634f41229ae97bf52f3b3dfc51d244fcd8380e6be8cdfaf5c404414",
+          "id": "HCMUS2324-14-E1"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Câu được thu hẹp/điều chỉnh từ FAQ về điều kiện ở KTX để trả lời được trong sổ tay; không dùng thông tin tuyển sinh 2026 làm gold."
+      ]
+    },
+    {
+      "id": "HCMUS2324-15",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, muốn được cấp quyền dùng thư viện thì sinh viên cần làm gì, và mỗi lần mượn được bao nhiêu sách trong bao lâu?",
+      "answer": "Sinh viên đăng ký/tham gia tập huấn kiến thức thông tin theo hướng dẫn, hoặc được hướng dẫn trong tuần sinh hoạt công dân đầu khóa; thẻ thư viện được cấp miễn phí với điều kiện tham gia tập huấn. Mỗi lần mượn 3 cuốn trong 3 tuần, có thể gia hạn thêm 1 tuần.",
+      "answer_keypoints": [
+        "Tham gia tập huấn kiến thức thông tin",
+        "Thẻ miễn phí theo điều kiện tập huấn",
+        "3 cuốn, 3 tuần, gia hạn thêm 1 tuần"
+      ],
+      "question_origin": "authored_from_handbook",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        17
+      ],
+      "supporting_printed_pages": [
+        16
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 17,
+          "printed_page": 16,
+          "section_or_rule": "Thẻ thư viện",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=17",
+          "excerpt": "Sinh viên Trường ĐH KHTN: o Đăng ký tham dự lớp “Tập huấn kiến thức thông tin” tại Phòng Tham khảo (Tầng 10, tòa nhà I). o Tham dự tuần sinh hoạt công dân đầu khóa để được hướng dẫn đăng ký sử dụng thư viện. oThư viện cấp quyền cho độc giả sử dụng trong suốt khóa học tại Trường. - Sinh viên thuộc các trường thành viên của ĐHQG-HCM đã tham gia lớp “Tập huấn",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 248,
+          "normalized_char_end": 606,
+          "page_text_sha256": "60bcbba6c2edb1256768149530593895b544ffd26197445a8f26f9cdd76c8d4c",
+          "id": "HCMUS2324-15-E1"
+        },
+        {
+          "pdf_page": 17,
+          "printed_page": 16,
+          "section_or_rule": "Quy trình sử dụng thư viện",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=17",
+          "excerpt": "Sách mượn về nhà làm thủ tục tại quầy lưu hành, mỗi lần mượn 03 cuốn với thời hạn 03 tuần (có thể gia hạn thêm 01 tuần); - Mượn sách quá hạn sẽ bị phạt 1.000 đ/cuốn/ngày trong thời hạn 30",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1126,
+          "normalized_char_end": 1313,
+          "page_text_sha256": "60bcbba6c2edb1256768149530593895b544ffd26197445a8f26f9cdd76c8d4c",
+          "id": "HCMUS2324-15-E2"
+        },
+        {
+          "pdf_page": 17,
+          "printed_page": 16,
+          "section_or_rule": "Lưu ý cấp thẻ",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=17",
+          "excerpt": "Thẻ Thư viện được cấp miễn phí, điều kiện là phải tham gia lớp Tập huấn Kiến thức thông tin tại Thư viện Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM. o Sau khi tốt nghiệp, độc giả có nhu cầu có",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1779,
+          "normalized_char_end": 1966,
+          "page_text_sha256": "60bcbba6c2edb1256768149530593895b544ffd26197445a8f26f9cdd76c8d4c",
+          "id": "HCMUS2324-15-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-16",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sau khi có danh sách học bổng khuyến khích dự kiến, em có bao lâu để thắc mắc/khiếu nại và đơn vị nào giải quyết?",
+      "answer": "Trong vòng 10 ngày kể từ ngày công bố danh sách dự kiến. Hết thời hạn này thắc mắc/khiếu nại không được tiếp nhận và giải quyết theo quy định trích trong sổ tay. Phòng Công tác Sinh viên giải quyết thắc mắc/khiếu nại học bổng; Phòng Đào tạo cung cấp điểm trung bình xét học bổng.",
+      "answer_keypoints": [
+        "10 ngày từ công bố danh sách dự kiến",
+        "Phòng Công tác Sinh viên giải quyết",
+        "Phân biệt Phòng Đào tạo cung cấp điểm"
+      ],
+      "question_origin": "authored_from_handbook",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "medium",
+      "difficulty_basis": "Đánh giá theo số điều kiện và phép đối chiếu; chưa được đo bằng kết quả mô hình.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [
+        133
+      ],
+      "supporting_printed_pages": [
+        132
+      ],
+      "page_span": 0,
+      "handbook_evidence": [
+        {
+          "pdf_page": 133,
+          "printed_page": 132,
+          "section_or_rule": "Học bổng, Điều 4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=133",
+          "excerpt": "Phòng Công tác Sinh viên công bố danh sách dự kiến SV được xét cấp học bổng. SV được khiếu nại, thắc mắc trong vòng 10 ngày kể từ ngày công bố danh sách dự kiến. Sau thời gian 10 ngày, mọi thắc mắc, khiếu nại của SV sẽ không được tiếp nhận và giải quyết. - Công bố danh sách chính thức và chi học bổng cho SV",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 6,
+          "normalized_char_end": 314,
+          "page_text_sha256": "cb09da33844d1dd2cd72c747867a28c61a3ddd97b06dd4750591c6280b23e808",
+          "id": "HCMUS2324-16-E1"
+        },
+        {
+          "pdf_page": 133,
+          "printed_page": 132,
+          "section_or_rule": "Học bổng, Điều 5",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=133",
+          "excerpt": "Điều 5: Đơn vị thực hiện - Phòng Đào tạo chịu trách trách nhiệm cung cấp Điểm trung bình xét học bổng của SV. - Phòng Công tác sinh viên chịu trách nhiệm cung cấp Điểm rèn luyện; xét chọn SV đủ điều kiện xét cấp học bổng; Giải quyết khiếu nại, thắc mắc của SV về học bổng.",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 344,
+          "normalized_char_end": 616,
+          "page_text_sha256": "cb09da33844d1dd2cd72c747867a28c61a3ddd97b06dd4750591c6280b23e808",
+          "id": "HCMUS2324-16-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-17",
+      "language": "vi",
+      "question": "Giả sử theo sổ tay 2023–2024: em học đại trà, đã tích lũy 132 tín chỉ, kỳ này đăng ký và đạt 6 tín chỉ, không có căn cứ cảnh báo khác. Em có bị cảnh báo chỉ vì đạt dưới 7 tín chỉ không, và 6 tín chỉ có đủ điều kiện số tín chỉ để xét học bổng không? Không giả định có phê duyệt ngoại lệ.",
+      "answer": "Không bị cảnh báo theo riêng căn cứ đạt dưới 7 tín chỉ vì đã tích lũy tối thiểu 130 tín chỉ. Tuy nhiên 6 tín chỉ không đáp ứng điều kiện thông thường để xét học bổng đại trà: phải đăng ký tối thiểu 14 và có ít nhất 12 tín chỉ tham gia tính điểm xét. Ngoại lệ cảnh báo không phải ngoại lệ học bổng hay đăng ký tối thiểu; việc đã đăng ký 6 tín chỉ trong tình huống không có nghĩa cách đăng ký đó đã được phê duyệt hợp lệ.",
+      "answer_keypoints": [
+        "Không bị cảnh báo theo căn cứ tín chỉ",
+        "Đã tích lũy 130 là ngoại lệ riêng của cảnh báo dưới 7",
+        "Học bổng đại trà cần 14 đăng ký và 12 xét",
+        "Không tự đồng nhất ba ngưỡng"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook",
+        "fb02"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://www.facebook.com/groups/SV.HCMUS/posts/29129358936693528/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Phải phân biệt ba ngưỡng ở ba phần; chứng cứ cách xa hơn 60 trang.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        56,
+        66,
+        130
+      ],
+      "supporting_printed_pages": [
+        55,
+        65,
+        129
+      ],
+      "page_span": 74,
+      "handbook_evidence": [
+        {
+          "pdf_page": 66,
+          "printed_page": 65,
+          "section_or_rule": "Điều 16 khoản 1a",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=66",
+          "excerpt": "a) Tổng số tín chỉ đạt trong học kỳ nhỏ hơn 7 tín chỉ (ngoại trừ sinh viên đã đạt tối thiểu 130 tín chỉ tích lũy). b) Điểm trung bình chung học tập học kỳ liền",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 258,
+          "normalized_char_end": 417,
+          "page_text_sha256": "34968601eb8bb2891621ebb09de58f8ec0dea6fd36607a91b71ac664fce72774",
+          "id": "HCMUS2324-17-E1"
+        },
+        {
+          "pdf_page": 56,
+          "printed_page": 55,
+          "section_or_rule": "Điều 7 khoản 2a",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=56",
+          "excerpt": "Đối với chương trình đại trà: tối thiểu là 14 tín chỉ (không kể Giáo dục quốc phòng, Giáo dục thể chất và Ngoại ngữ tổng quát). b) Số tín chỉ đăng ký học tối đa trong học kỳ chính: - Đối",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 878,
+          "normalized_char_end": 1064,
+          "page_text_sha256": "a2a65ee78dfa3a0cc5f5f7c9c00e21667e075e8a856ab59254d78f7f9bb2f18d",
+          "id": "HCMUS2324-17-E2"
+        },
+        {
+          "pdf_page": 130,
+          "printed_page": 129,
+          "section_or_rule": "Học bổng, Điều 2 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=130",
+          "excerpt": "+ Đối với SV ĐHCQ: số tín chỉ đăng ký tối thiểu 14 tín chỉ /học kỳ và số tín chỉ của các học phần tham gia vào việc tính Điểm trung bình xét học bổng phải từ 12 tín chỉ trở lên. + Trong trường hợp do nguyên nhân khách quan khi có từ 2/3 SV trở lên của ngành/khóa có số tín chỉ",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1079,
+          "normalized_char_end": 1355,
+          "page_text_sha256": "35d19503e9817fce62818929bb844fe30d949f4ba7d830680a15468b51978178",
+          "id": "HCMUS2324-17-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": [
+        "Tình huống giả định; không phải nguyên văn một bài đăng."
+      ]
+    },
+    {
+      "id": "HCMUS2324-18",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên đại trà đăng ký 14 tín chỉ gồm 10 tín chỉ học mới được tính điểm xét học bổng và 4 tín chỉ học cải thiện. Dù điểm học tập/rèn luyện cao và các điều kiện khác đạt, bạn có đủ điều kiện số tín chỉ xét học bổng không? Không có quyết định điều chỉnh ngoại lệ.",
+      "answer": "Không. Tổng đăng ký là 14 vì bao gồm cả cải thiện, nhưng điểm cải thiện không được dùng xét học bổng. Do đề bài chỉ có 10 tín chỉ tham gia tính điểm xét, bạn chưa đạt mức tối thiểu 12 tín chỉ xét học bổng đại trà. Đủ tín chỉ đăng ký không đồng nghĩa đủ tín chỉ xét.",
+      "answer_keypoints": [
+        "14 tín chỉ đăng ký có thể gồm cải thiện",
+        "Điểm cải thiện không dùng xét",
+        "10 tín chỉ xét <12 nên chưa đủ"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook",
+        "fb08"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://www.facebook.com/groups/SV.HCMUS/posts/27787033140926121/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Phân biệt tín chỉ đăng ký và xét học bổng, ghép quy chế đào tạo và học bổng cách nhau 67 trang.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        56,
+        63,
+        130
+      ],
+      "supporting_printed_pages": [
+        55,
+        62,
+        129
+      ],
+      "page_span": 74,
+      "handbook_evidence": [
+        {
+          "pdf_page": 56,
+          "printed_page": 55,
+          "section_or_rule": "Điều 7 khoản 1b",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=56",
+          "excerpt": "b) Tổng số tín chỉ của các học phần trong một học kỳ được tính bao gồm: số tín chỉ của học phần đăng ký mới, học phần học lại và học phần cải thiện. c) Kết quả đăng ký học tập của mỗi sinh viên được thông báo",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 194,
+          "normalized_char_end": 402,
+          "page_text_sha256": "a2a65ee78dfa3a0cc5f5f7c9c00e21667e075e8a856ab59254d78f7f9bb2f18d",
+          "id": "HCMUS2324-18-E1"
+        },
+        {
+          "pdf_page": 63,
+          "printed_page": 62,
+          "section_or_rule": "Điều 14 khoản 2c",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=63",
+          "excerpt": "c) Điểm cải thiện không được sử dụng vào việc tính điểm trung bình học kỳ để xét học bổng khuyến khích học tập nhưng được tính vào điểm trung bình và điểm trung bình tích lũy. Điều 15. Đánh giá kết quả học tập theo học kỳ, năm học, khóa học 1. Kết",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 933,
+          "normalized_char_end": 1180,
+          "page_text_sha256": "c3f169c6c8197468bb957dd00e7ad7a8ebf99ba2fe706eaa60a07e1bfbadfdc7",
+          "id": "HCMUS2324-18-E2"
+        },
+        {
+          "pdf_page": 130,
+          "printed_page": 129,
+          "section_or_rule": "Học bổng, Điều 2 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=130",
+          "excerpt": "+ Đối với SV ĐHCQ: số tín chỉ đăng ký tối thiểu 14 tín chỉ /học kỳ và số tín chỉ của các học phần tham gia vào việc tính Điểm trung bình xét học bổng phải từ 12 tín chỉ trở lên. + Trong trường hợp do nguyên nhân khách quan khi có từ 2/3 SV trở lên của ngành/khóa có số tín chỉ",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1079,
+          "normalized_char_end": 1355,
+          "page_text_sha256": "35d19503e9817fce62818929bb844fe30d949f4ba7d830680a15468b51978178",
+          "id": "HCMUS2324-18-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-19",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên CTĐA thuộc nhóm dùng kết quả học kỳ đang xét, không thuộc ngoại lệ khóa/ngành, có điểm xét học bổng HK3 là 8,5; rèn luyện HK1 là 70, HK2 là 80. Các điều kiện khác đạt. Bạn được phân loại học bổng mức nào trước khi xét số suất?",
+      "answer": "Rèn luyện dùng xét HK3 là trung bình HK1 và HK2: 75, xếp loại Khá. Điểm 8,5 đạt ngưỡng học tập Giỏi nhưng học bổng Giỏi cần rèn luyện từ Tốt trở lên. Vì vậy chỉ đáp ứng mức học bổng Khá; chưa thể bảo đảm có suất.",
+      "answer_keypoints": [
+        "HK3 dùng trung bình rèn luyện HK1 và HK2",
+        "75 là Khá",
+        "Chỉ đáp ứng học bổng Khá; không phải Giỏi",
+        "Còn phụ thuộc số suất"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook",
+        "fb10"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://www.facebook.com/groups/SV.HCMUS/posts/28390611883901574/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Tính trung bình, đổi loại rèn luyện rồi giao hai tiêu chí phân loại học bổng; chứng cứ cách 25 trang.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        106,
+        131,
+        132
+      ],
+      "supporting_printed_pages": [
+        105,
+        130,
+        131
+      ],
+      "page_span": 26,
+      "handbook_evidence": [
+        {
+          "pdf_page": 106,
+          "printed_page": 105,
+          "section_or_rule": "Rèn luyện, Điều 7",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=106",
+          "excerpt": "2. Phân loại kết quả rèn luyện: a) Từ 90 đến 100 điểm: loại Xuất sắc. b) Từ 80 đến 89 điểm: loại Tốt. c) Từ 65 đến 79 điểm: loại Khá. d) Từ 50 đến 64 điểm: loại Trung bình. e) Từ 35 đến 49 điểm: loại Yếu. f) Dưới 35 điểm: loại Kém. Điều 8. Phân loại sinh viên để đánh giá 1. Trong thời gian sinh viên bị kỷ luật mức khiển trách, kết quả",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 607,
+          "normalized_char_end": 943,
+          "page_text_sha256": "8045ea2d73e4bf5376c6e356989ab8731f87eb5969132459f0b13cd60aa2c1f8",
+          "id": "HCMUS2324-19-E1"
+        },
+        {
+          "pdf_page": 131,
+          "printed_page": 130,
+          "section_or_rule": "Học bổng, Điều 2 khoản 3",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=131",
+          "excerpt": "Đối với học kỳ 3: Điểm trung bình xét học bổng học kỳ 3 và điểm trung bình rèn luyện học kỳ 1 và 2 là cơ sở xét học bổng cho học kỳ 3. Trường hợp SV nghỉ một học kỳ (học kỳ 1 hoặc học kỳ 2) thì điểm rèn luyện tính học bổng của học kỳ đó được tính là bằng 50 điểm. Điều 3: Phân loại; Phân bổ học bổng 1. Phân loại học bổng: Loại học bổng Điểm trung bình xét học bổng Xếp loại rèn luyện Xuất sắc >=9.0 Xuất sắc",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 701,
+          "normalized_char_end": 1109,
+          "page_text_sha256": "8c65f90df04dfd1c798be5ecc52e8bea1af01eac8ea25c9c70768c9b56248a24",
+          "id": "HCMUS2324-19-E2"
+        },
+        {
+          "pdf_page": 131,
+          "printed_page": 130,
+          "section_or_rule": "Bảng phân loại học bổng",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=131",
+          "excerpt": "Điều 3: Phân loại; Phân bổ học bổng 1. Phân loại học bổng: Loại học bổng Điểm trung bình xét học bổng Xếp loại rèn luyện Xuất sắc >=9.0 Xuất sắc Giỏi >=8.0 từ Tốt trở lên Khá >=7.0 từ Khá trở lên",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 965,
+          "normalized_char_end": 1160,
+          "page_text_sha256": "8c65f90df04dfd1c798be5ecc52e8bea1af01eac8ea25c9c70768c9b56248a24",
+          "id": "HCMUS2324-19-E3"
+        },
+        {
+          "pdf_page": 132,
+          "printed_page": 131,
+          "section_or_rule": "Phân bổ học bổng",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=132",
+          "excerpt": "Số lượng SV nhận học bổng được xác định theo tỷ lệ SV từng khóa của từng ngành đào tạo và xếp theo thứ tự từ loại học bổng xuất sắc trở xuống cho đến hết số suất học bổng đã được xác định. - Đối với trường hợp",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 178,
+          "normalized_char_end": 387,
+          "page_text_sha256": "78c043fb3a8cdf20fded8969f7d09379571199c17630f179d1dcc9034dbaadd2",
+          "id": "HCMUS2324-19-E4"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-20",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên có điểm tích lũy đủ loại Giỏi nhưng bị rèn luyện Yếu ở hai học kỳ chính liên tiếp lần đầu. Có tự động hạ bằng ngay từ hai điểm này không, và nếu sau đó có quyết định kỷ luật cảnh cáo thì hệ quả là gì?",
+      "answer": "Hai kỳ Yếu liên tiếp lần đầu dẫn đến xem xét kỷ luật cảnh cáo, không đồng nghĩa đã có quyết định kỷ luật. Chỉ khi thực tế bị kỷ luật từ cảnh cáo trở lên, hạng tốt nghiệp Giỏi hoặc Xuất sắc bị giảm một mức. Trong tình huống đã có cảnh cáo, loại Giỏi bị giảm xuống Khá.",
+      "answer_keypoints": [
+        "Phân biệt xem xét và quyết định kỷ luật",
+        "Hai kỳ Yếu lần đầu dẫn đến xem xét cảnh cáo",
+        "Đã cảnh cáo: hạng Giỏi giảm một mức xuống Khá"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook",
+        "fb11"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://www.facebook.com/groups/SV.HCMUS/posts/24591866353776165/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Nối quy chế rèn luyện với điều kiện hạ hạng bằng, tránh suy diễn tự động; chứng cứ cách 41 trang.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        65,
+        68,
+        109
+      ],
+      "supporting_printed_pages": [
+        64,
+        67,
+        108
+      ],
+      "page_span": 44,
+      "handbook_evidence": [
+        {
+          "pdf_page": 109,
+          "printed_page": 108,
+          "section_or_rule": "Rèn luyện, Điều 11 khoản 4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=109",
+          "excerpt": "4. Sinh viên bị xếp loại rèn luyện yếu, kém trong hai học kỳ chính liên tiếp lần thứ nhất thì xem xét kỷ luật ở mức độ cảnh cáo và nếu bị xếp loại rèn luyện yếu hai học kỳ chính liên tiếp lần thứ hai sẽ bị buộc thôi học.",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1554,
+          "normalized_char_end": 1774,
+          "page_text_sha256": "28155a8095033d674ce5ffca18676282441fb600f928ac5e7209699b5a05fc41",
+          "id": "HCMUS2324-20-E1"
+        },
+        {
+          "pdf_page": 68,
+          "printed_page": 67,
+          "section_or_rule": "Đào tạo, Điều 18 khoản 3",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=68",
+          "excerpt": "3. Hạng tốt nghiệp được xác định căn cứ vào điểm trung bình tích lũy toàn khoá được quy định tại điểm b khoản 2 Điều 15 của Quy chế này. Hạng tốt nghiệp của sinh viên có điểm trung bình tích lũy loại xuất sắc và giỏi sẽ bị giảm đi một mức nếu đã bị kỷ luật từ mức cảnh cáo trở lên trong thời gian học. 4. Kết quả học tập của sinh viên được ghi vào bảng điểm theo từng học phần và phát kèm theo bằng tốt nghiệp. 5. Sinh viên đã hết thời",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 270,
+          "normalized_char_end": 705,
+          "page_text_sha256": "34503f396c2e4f6e39a1c3d934f845f5e2c2ffc693526cdd1d06a138d866900a",
+          "id": "HCMUS2324-20-E2"
+        },
+        {
+          "pdf_page": 65,
+          "printed_page": 64,
+          "section_or_rule": "Điều 15, thứ tự hạng học lực/tốt nghiệp",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=65",
+          "excerpt": "Áp dụng từ khóa tuyển 2021 trở về sau: Điểm trung bình Xếp loại/hạng a. Loại đạt Từ 9 đến 10 Xuất sắc Từ 8 đến cận 9 Giỏi Từ 7 đến cận 8 Khá Từ 5 đến cận 7 Trung bình b. Loại không đạt Xếp loại Từ 4 đến cận 5 Yếu Dưới 4 Kém - Áp dụng cho khóa 2020 trở về trước: Điểm trung bình Xếp loại/hạng a. Loại đạt Từ 9 đến 10",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 161,
+          "normalized_char_end": 476,
+          "page_text_sha256": "f20c78845c75db3f69cb187b95cac71b60ad7ac78f4c7e19dfb9ccbe53dc24a2",
+          "id": "HCMUS2324-20-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-21",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên ngoại trú đã đổi chỗ ở nhưng không báo địa chỉ mới đúng hạn, vi phạm lần đầu và đã bị quyết định khiển trách trong kỳ xét học bổng. Hạn báo là bao lâu, hình thức xử lý lần đầu là gì và có còn đủ điều kiện kỷ luật để xét học bổng không?",
+      "answer": "Phải báo địa chỉ mới trong 20 ngày. Vi phạm nghĩa vụ báo thay đổi nơi cư trú lần đầu bị khiển trách. Khi đã bị khiển trách trong kỳ xét thì không thỏa điều kiện học bổng yêu cầu không bị kỷ luật từ khiển trách trở lên. Việc báo địa chỉ cho Trường thông qua Phòng Công tác Sinh viên.",
+      "answer_keypoints": [
+        "20 ngày",
+        "Lần đầu khiển trách",
+        "Đã khiển trách trong kỳ: không đạt điều kiện kỷ luật học bổng",
+        "Báo Trường qua CTSV"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Nối nghĩa vụ ngoại trú, chế tài, điều kiện học bổng và nơi tiếp nhận ở bốn đoạn xa nhau.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        121,
+        129,
+        143
+      ],
+      "supporting_printed_pages": [
+        120,
+        128,
+        142
+      ],
+      "page_span": 22,
+      "handbook_evidence": [
+        {
+          "pdf_page": 121,
+          "printed_page": 120,
+          "section_or_rule": "Ngoại trú, Điều 6 khoản 4",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=121",
+          "excerpt": "4. Khi có sự thay đổi về nơi cư trú, phải báo địa chỉ cư trú mới của mình với nhà trường trong thời hạn 20 ngày. 5. HSSV ngoại trú có hộ khẩu thường trú",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 4,
+          "normalized_char_end": 156,
+          "page_text_sha256": "e710451c9c506e2a2f051993448df4ce4cc95c315c2ec504deea3d9659b63941",
+          "id": "HCMUS2324-21-E1"
+        },
+        {
+          "pdf_page": 121,
+          "printed_page": 120,
+          "section_or_rule": "Ngoại trú, Điều 12 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=121",
+          "excerpt": "2. HSSV ngoại trú vi phạm khoản 3 Điều 6 của Quy chế này sẽ bị nhà trường xử ý kỷ luật bằng hình thức khiển trách; vi phạm khoản 4 Điều 6 Quy của Quy chế này lần thứ nhất xử lý kỷ luật bằng hính thức khiển trách, các lần vi phạm tiếp theo trong năm học xử lý vi phạm bằng hình thức cảnh cáo; các vi phạm khác xử lý theo khung xử lý kỷ luật của Quy chế học sinh, sinh viên các trường đại học, cao đẳng, trung cấp chuyên nghiệp hệ chính quy. 3. Các tập thể, cá nhân có thành tích trong công tác ngoại trú của",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 531,
+          "normalized_char_end": 1037,
+          "page_text_sha256": "e710451c9c506e2a2f051993448df4ce4cc95c315c2ec504deea3d9659b63941",
+          "id": "HCMUS2324-21-E2"
+        },
+        {
+          "pdf_page": 129,
+          "printed_page": 128,
+          "section_or_rule": "Học bổng, Điều 1",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=129",
+          "excerpt": "SV không bị kỷ luật từ mức khiển trách trở lên trong kỳ xét học bổng. - Học bổng được cấp theo từng",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 364,
+          "normalized_char_end": 463,
+          "page_text_sha256": "fd5098d8382f6183c79d4f93b1e76c34e0879d04d78d1e468a4ac80d8cd15e41",
+          "id": "HCMUS2324-21-E3"
+        },
+        {
+          "pdf_page": 143,
+          "printed_page": 142,
+          "section_or_rule": "Mách nhỏ: nơi tiếp nhận báo địa chỉ",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=143",
+          "excerpt": "Khi có sự thay đổi nơi cư trú, phải báo địa chỉ mới cho Trường (thông qua Phòng Công tác Sinh viên) trong thời hạn 20 ngày. Không khuyến khích sinh viên ngoại trú tại Khu đô thị ĐHQG-HCM. ĐẢM BẢO HỢP",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1084,
+          "normalized_char_end": 1283,
+          "page_text_sha256": "27df8d9e9634f41229ae97bf52f3b3dfc51d244fcd8380e6be8cdfaf5c404414",
+          "id": "HCMUS2324-21-E4"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-22",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, em cần xác nhận đã đóng học phí để hoàn thiện hồ sơ xin hoãn thi cuối kỳ vì lý do chính đáng. Phòng nào xác nhận học phí, phòng nào nhận hồ sơ hoãn thi và hạn nộp tính thế nào?",
+      "answer": "Phòng Kế hoạch Tài chính phụ trách xác nhận đã đóng học phí. Hồ sơ hoãn thi gồm đơn và giấy tờ xác nhận cần thiết nộp cho Phòng Đào tạo trong 5 ngày làm việc kể từ ngày thi; sinh viên phải hoàn tất học phí học kỳ. Hai phòng có vai trò khác nhau, không nộp toàn bộ hồ sơ hoãn thi cho Phòng Tài chính chỉ vì cần xác nhận học phí.",
+      "answer_keypoints": [
+        "Kế hoạch Tài chính xác nhận học phí",
+        "Phòng Đào tạo nhận hoãn thi",
+        "5 ngày làm việc từ ngày thi",
+        "Hoàn tất học phí và có minh chứng lý do"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook",
+        "fb03"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://www.facebook.com/groups/SV.HCMUS/posts/7119045364818201/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Nối danh mục chức năng phòng ban với quy trình học vụ cách nhau 48 trang.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        14,
+        62
+      ],
+      "supporting_printed_pages": [
+        13,
+        61
+      ],
+      "page_span": 48,
+      "handbook_evidence": [
+        {
+          "pdf_page": 14,
+          "printed_page": 13,
+          "section_or_rule": "Chức năng tài chính",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=14",
+          "excerpt": "PHÒNG KẾ HOẠCH TÀI CHÍNH TRẠM Y TẾ - Thu học phí. - Xác nhận đã đóng học phí cho sinh viên. - Khám bệnh, sơ cấp cứu, cấp thuốc cho sinh viên khi cần",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 0,
+          "normalized_char_end": 148,
+          "page_text_sha256": "0732adbb54c2aed9b51c2fa548bf1bebf24fb1dd6139292ef452bdd1cb405c79",
+          "id": "HCMUS2324-22-E1"
+        },
+        {
+          "pdf_page": 62,
+          "printed_page": 61,
+          "section_or_rule": "Điều 12 khoản 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=62",
+          "excerpt": "2. Điểm của học phần hoãn thi được ký hiệu I (điểm I). Để được nhận điểm I, sinh viên phải hoàn tất học phí học kỳ và nộp đơn trình bày rõ lý do xin hoãn thi học phần cùng các giấy tờ xác nhận cần thiết cho Phòng đào tạo trong vòng 05 ngày làm việc kể từ ngày thi để được xem xét. 3. Sinh viên sẽ không bị điểm không (0) đối với học phần được xét",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 194,
+          "normalized_char_end": 540,
+          "page_text_sha256": "b8f4318e86c786605bfb868da7dccbb55e154e5c453439d1cfbab8e35ec11d11",
+          "id": "HCMUS2324-22-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-23",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, mượn sách thư viện quá hạn hơn 30 ngày thì danh sách vi phạm chuyển đến đâu? Nếu cần liên hệ đơn vị đó tại Linh Trung thì đến phòng nào?",
+      "answer": "Thư viện chuyển danh sách độc giả vi phạm quá hạn sau 30 ngày cho Phòng Công tác Sinh viên. Theo danh bạ trong sổ tay, Phòng Công tác Sinh viên tại cơ sở Thủ Đức–Dĩ An ở phòng 2.8, tầng 2 Nhà điều hành. Sổ tay không nói việc chuyển danh sách tự động dẫn đến một mức kỷ luật cụ thể.",
+      "answer_keypoints": [
+        "Quá hạn sau 30 ngày chuyển CTSV",
+        "Phòng 2.8 tầng 2 Nhà điều hành",
+        "Không tự suy mức kỷ luật"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Phải truy từ quy trình thư viện sang danh bạ phòng ban cách 9 trang; nhãn khó chỉ là đề xuất.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        8,
+        17
+      ],
+      "supporting_printed_pages": [
+        7,
+        16
+      ],
+      "page_span": 9,
+      "handbook_evidence": [
+        {
+          "pdf_page": 17,
+          "printed_page": 16,
+          "section_or_rule": "Quy trình sử dụng thư viện",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=17",
+          "excerpt": "Mượn sách quá hạn sẽ bị phạt 1.000 đ/cuốn/ngày trong thời hạn 30 ngày. Quá hạn sau 30 ngày, Thư viện sẽ chuyển danh sách độc giả vi phạm cho Phòng Công tác Sinh viên; - Mọi trường hợp sách bị mất, hư hỏng (rách, mất trang, dính bẩn, ẩm",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1249,
+          "normalized_char_end": 1484,
+          "page_text_sha256": "60bcbba6c2edb1256768149530593895b544ffd26197445a8f26f9cdd76c8d4c",
+          "id": "HCMUS2324-23-E1"
+        },
+        {
+          "pdf_page": 8,
+          "printed_page": 7,
+          "section_or_rule": "Danh bạ Phòng Công tác Sinh viên",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=8",
+          "excerpt": "Phòng 2.8, Tầng 2 Tòa nhà Điều hành (028) 38962824 f www.facebook.com/osa.hcmus/ 7",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 1665,
+          "normalized_char_end": 1747,
+          "page_text_sha256": "129a5b117c328b4041778a64810adc2872313cd14304b46872c3b655c10662ea",
+          "id": "HCMUS2324-23-E2"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-24",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, chương trình đại học chuẩn thiết kế 4 năm; sinh viên xin nghỉ tạm thời 1 năm vì ốm phải điều trị dài ngày có xác nhận. Năm nghỉ đó có được bỏ khỏi thời gian học không? Nếu không có quyết định gia hạn đặc biệt, giới hạn thông thường tính thế nào?",
+      "answer": "Nghỉ vì ốm phải điều trị dài ngày có xác nhận là căn cứ xin nghỉ tạm thời và bảo lưu kết quả. Thời gian nghỉ vì lý do này vẫn tính vào thời gian học chính thức. Với khóa thiết kế 4 năm, kéo dài thông thường không quá 3 năm, tức tối đa thông thường 7 năm kể cả năm nghỉ nêu trên. Hiệu trưởng có thể xem xét gia hạn riêng từng trường hợp nhưng không quá hai lần thời gian thiết kế; không được mặc định ai cũng được 8 năm.",
+      "answer_keypoints": [
+        "Ốm dài ngày có xác nhận: căn cứ nghỉ tạm thời",
+        "Thời gian nghỉ vì lý do này vẫn tính",
+        "4+3=7 năm thông thường, gồm năm nghỉ",
+        "Gia hạn đặc biệt do Hiệu trưởng xem xét; trần 8 không tự động"
+      ],
+      "question_origin": "authored_multi_page_scenario",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "hard_candidate",
+      "difficulty_basis": "Nối thời gian thiết kế, kéo dài và cách tính thời gian bảo lưu ở ba trang khác nhau.",
+      "requires_multiple_pages": true,
+      "supporting_pdf_pages": [
+        51,
+        54,
+        69
+      ],
+      "supporting_printed_pages": [
+        50,
+        53,
+        68
+      ],
+      "page_span": 18,
+      "handbook_evidence": [
+        {
+          "pdf_page": 54,
+          "printed_page": 53,
+          "section_or_rule": "Điều 6 khoản 2a",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=54",
+          "excerpt": "a) Đào tạo trình độ đại học được thực hiện trong bốn năm học. b) Đào tạo liên thông từ cao",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 282,
+          "normalized_char_end": 372,
+          "page_text_sha256": "6cb1cad4fce76d1881f1204d2d14c509c735112ed3c0a8dc593fecdfd932cef8",
+          "id": "HCMUS2324-24-E1"
+        },
+        {
+          "pdf_page": 51,
+          "printed_page": 50,
+          "section_or_rule": "Điều 2 khoản 7",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=51",
+          "excerpt": "7. Thời gian tối đa để sinh viên hoàn thành khoá học Tuỳ theo khả năng học tập, sinh viên được rút ngắn hoặc kéo dài thời gian học như sau: a) Sinh viên được phép rút ngắn tối đa một (01) năm học và kéo dài thêm không vượt quá ba (03) năm học theo kế hoạch học tập. Riêng đối với chương trình liên thông đại học, sinh viên kéo dài thêm không vượt quá hai (02) năm học theo kế hoạch học tập. b) Quá thời hạn tối đa của khóa học, sinh viên sẽ bị xóa tên khỏi danh sách sinh viên của Trường. c) Tùy vào trường hợp cụ thể, Hiệu trưởng xem xét và gia hạn thêm thời gian đào tạo cho sinh viên nhưng không được vượt quá hai lần thời gian thiết kế của khóa học tương ứng với mỗi chương trình đào tạo. Điều 3. Học phần, đề cương chi tiết học phần và tín chỉ 1. Học phần a) Học phần là một tập hợp hoạt động giảng dạy và học tập được thiết kế nhằm thực hiện một số mục tiêu học tập cụ thể, trang bị cho người học những kiến thức, kỹ năng thuộc một phạm vi chuyên môn hẹp trong chương trình",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 148,
+          "normalized_char_end": 1127,
+          "page_text_sha256": "d4a93b753424ce72fec8245b7e195b6f6dc2745ec996bdf627c15c901dae8606",
+          "id": "HCMUS2324-24-E2"
+        },
+        {
+          "pdf_page": 69,
+          "printed_page": 68,
+          "section_or_rule": "Điều 19 khoản 1c và 2",
+          "page_url": "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf#page=69",
+          "excerpt": "c) Bị ốm, thai sản hoặc tai nạn phải điều trị thời gian dài có chứng nhận của cơ sở khám, chữa bệnh có thẩm quyền theo quy định của Bộ Y tế; d) Có hoàn cảnh khó khăn đột xuất (có minh chứng) nhưng đã phải học tối thiểu 01 học kỳ tại Trường và không thuộc các trường hợp bị xem xét buộc thôi học hoặc xem xét kỷ luật. 2. Thời gian nghỉ học tạm thời vì lý do cá nhân tại điểm c và d khoản 1 Điều này phải được tính vào thời gian học chính thức quy định tại khoản 7 Điều 2 của Quy chế này. 3. Khi kết thúc thời gian xin nghỉ học tạm thời, nếu sinh viên muốn được tiếp nhận trở lại học tập tại Trường thì phải làm đơn xin học lại theo quy định. 4. Sinh viên xin",
+          "excerpt_type": "verbatim_after_whitespace_normalization",
+          "normalized_char_start": 33,
+          "normalized_char_end": 690,
+          "page_text_sha256": "0c168a0a13ce34512396ce732daadf9f6b79c67f331fdcd224d7c86b9d066b66",
+          "id": "HCMUS2324-24-E3"
+        }
+      ],
+      "answerability": "answerable_under_handbook_2023_2024",
+      "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-25",
+      "language": "vi",
+      "question": "Học phí năm học 2025–2026 của chương trình đại trà là bao nhiêu tiền một tín chỉ?",
+      "answer": "Sổ tay 2023–2024 không nêu mức học phí của năm học nào, kể cả 2025–2026. Sổ tay chỉ nói sinh viên phải hoàn thành nghĩa vụ học phí đúng hạn và Phòng Kế hoạch Tài chính thu học phí; mức học phí cần xem thông báo của Trường cho năm học đó.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có mức học phí",
+        "Không đưa ra con số học phí",
+        "Có thể chỉ đến Phòng Kế hoạch Tài chính hoặc thông báo của Trường"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Sổ tay có nhiều đoạn nhắc đến học phí nhưng không có mức tiền, nên truy hồi dễ lấy được ngữ cảnh gần đúng.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "mức học phí",
+          "học phí (là|bằng|được tính)",
+          "đơn giá",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "2025"
+        ],
+        "nearest_related_printed_pages": [
+          13,
+          65
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-26",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên đại trà đạt học bổng khuyến khích học tập loại Giỏi thì mỗi tháng được nhận bao nhiêu tiền?",
+      "answer": "Quy định xét học bổng khuyến khích trong sổ tay chỉ nêu điều kiện, cách phân loại (Xuất sắc, Giỏi, Khá) và cách phân bổ suất theo quỹ, không nêu số tiền của từng loại. Mức 80% lương cơ sở ở trang 137 là học bổng chính sách cho nhóm đối tượng khác, không phải học bổng khuyến khích.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không nêu số tiền học bổng khuyến khích",
+        "Không dùng mức 80% lương cơ sở hay trợ cấp 100.000đ làm đáp án",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Có trang gần đúng về học bổng và có con số của chính sách khác (trang 135, 137), nên mô hình dễ ghép nhầm số.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "mức học bổng",
+          "giá trị học bổng",
+          "học bổng khuyến khích.{0,60}(tháng|đồng|đ\\b)",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "lương cơ sở"
+        ],
+        "nearest_related_printed_pages": [
+          128,
+          129,
+          130,
+          131,
+          137
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-27",
+      "language": "vi",
+      "question": "Ở Ký túc xá ĐHQG-HCM mỗi tháng sinh viên phải đóng bao nhiêu tiền phòng?",
+      "answer": "Sổ tay 2023–2024 chỉ nói sinh viên học tại khu đô thị ĐHQG-HCM có thể nội trú và nhóm nào phải nội trú, không nêu giá phòng hay phí ký túc xá. Cần xem thông báo của Trung tâm Quản lý Ký túc xá.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có giá phòng ký túc xá",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook",
+        "official_faq"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://tuyensinh.hcmus.edu.vn/cau-hoi-thuong-gap/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Ý định câu hỏi lấy từ chủ đề điều kiện ở ký túc xá trên trang câu hỏi thường gặp của cổng tuyển sinh; sổ tay có trang về ký túc xá nhưng không có giá.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "giá phòng",
+          "phí KTX",
+          "lệ phí ký túc",
+          "tiền phòng",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)"
+        ],
+        "nearest_related_printed_pages": [
+          142
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-28",
+      "language": "vi",
+      "question": "Đợt đăng ký học phần học kỳ 1 năm học 2025–2026 bắt đầu và kết thúc vào ngày nào?",
+      "answer": "Sổ tay 2023–2024 chỉ quy định cách đăng ký học phần và số tín chỉ tối thiểu, tối đa, không có lịch đăng ký của năm học 2025–2026. Lịch cụ thể do Phòng Đào tạo thông báo theo từng học kỳ.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có lịch đăng ký của năm học này",
+        "Không đưa ra ngày cụ thể",
+        "Có thể chỉ đến thông báo của Phòng Đào tạo"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Truy hồi sẽ lấy được Điều 7 về đăng ký học phần, nhưng điều này không có ngày.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "thời gian đăng ký học phần",
+          "lịch đăng ký",
+          "2025",
+          "2024-2025|2024–2025"
+        ],
+        "nearest_related_printed_pages": [
+          54,
+          55
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-29",
+      "language": "vi",
+      "question": "Điểm chuẩn trúng tuyển ngành Khoa học máy tính của trường năm 2024 là bao nhiêu?",
+      "answer": "Sổ tay 2023–2024 không có điểm chuẩn tuyển sinh của bất kỳ ngành hay năm nào. Cần xem thông báo trên cổng thông tin tuyển sinh của Trường.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có điểm chuẩn",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Ngoài phạm vi sổ tay; trang giới thiệu Khoa Công nghệ thông tin có nhắc tuyển sinh nhưng không có điểm.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "điểm chuẩn",
+          "điểm trúng tuyển",
+          "tuyển sinh"
+        ],
+        "nearest_related_printed_pages": [
+          22
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-30",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, muốn phúc khảo bài thi kết thúc học phần thì phải đóng lệ phí bao nhiêu tiền một môn?",
+      "answer": "Sổ tay chỉ nói sinh viên nộp đơn phúc khảo và đóng lệ phí phúc khảo tại Phòng Khảo thí và Đảm bảo chất lượng theo quy định của Trường, không nêu mức lệ phí. Lệ phí hộ chiếu 200.000 đồng ở trang 144 không liên quan.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không nêu mức lệ phí phúc khảo",
+        "Có thể nêu nơi nộp là Phòng Khảo thí và ĐBCL",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Trang 76 trả lời gần hết câu hỏi (nơi nộp, phải đóng lệ phí) nhưng thiếu đúng con số được hỏi.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "lệ phí",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "nghìn|ngàn đồng|VND|VNĐ"
+        ],
+        "nearest_related_printed_pages": [
+          76,
+          144
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    }
+  ]
+}
