@@ -203,6 +203,12 @@ export type Meta = {
      */
     context_tokens: number;
     /**
+     * Processing Ms
+     *
+     * Request time excluding waits for LLM slots
+     */
+    processing_ms?: number | null;
+    /**
      * Request Id
      *
      * Matches the line in data/requests.jsonl

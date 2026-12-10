@@ -216,16 +216,21 @@ class Pipeline(BasePipeline):
     ) -> AskResponse:
         nodes = prep.nodes
         refused = is_refusal(answer)
+        citations = [] if refused else extract_citations(answer, nodes)
+        retrieved = [to_retrieved(n, s) for n, s in prep.hits]
+        latency_ms = trace.elapsed_ms()
+        queue_ms = sum(call.queue_ms for call in trace.calls.values())
         resp = AskResponse(
             answer=answer,
             refused=refused,
-            citations=[] if refused else extract_citations(answer, nodes),
-            retrieved=[to_retrieved(n, s) for n, s in prep.hits],
+            citations=citations,
+            retrieved=retrieved,
             meta=Meta(
                 mode=req.mode,
                 model=self.settings.model_label,
                 index_version=self.store.version,
-                latency_ms=trace.elapsed_ms(),
+                latency_ms=latency_ms,
+                processing_ms=max(0, latency_ms - queue_ms),
                 budget_tokens=req.budget_tokens,
                 context_tokens=sum(n.n_tokens for n in nodes),
                 request_id=trace.request_id,

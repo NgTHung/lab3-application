@@ -52,6 +52,7 @@ class Meta(BaseModel):
     latency_ms: int
     budget_tokens: int
     context_tokens: int
+    processing_ms: int | None = Field(default=None, ge=0, description="Request time excluding waits for LLM slots")
     request_id: str | None = Field(default=None, description="Matches the line in data/requests.jsonl")
     truncated: bool = Field(default=False, description="The answer hit the output token limit and was cut off")
     history_turns: int = Field(default=0, description="Earlier turns actually sent to the model")

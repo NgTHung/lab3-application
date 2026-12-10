@@ -10,6 +10,7 @@ from app.services.index_store import IndexStore, Node
 from app.services.llm import CallStats, LLMClient, ThinkFilter, strip_thinking
 from app.services.pipeline import EmptyAnswerError, NotReadyError, Pipeline, clean_rewrite
 from app.services.prompts import TRUNCATION_NOTE
+from app.services.request_log import Trace
 from app.services.retrievers import collapsed_tree
 
 
@@ -205,6 +206,19 @@ def test_request_log_records_timings(store, settings):
     assert {"condense_ms", "embed_ms", "retrieve_ms"} <= rec["steps_ms"].keys()
     assert rec["llm_answer"]["finish_reason"] == "stop" and "queue_ms" in rec["llm_answer"]
     assert "llm_condense" in rec and rec["total_ms"] >= 0 and rec["prompt_tokens_est"] > 0
+
+
+def test_processing_time_excludes_both_llm_slot_waits(store, settings, monkeypatch):
+    class QueuedLLM(FakeLLM):
+        def complete(self, messages, max_tokens=None, stats=None):
+            stats.queue_ms = 600 if self._is_condense(messages) else 1600
+            return super().complete(messages, max_tokens=max_tokens, stats=stats)
+
+    monkeypatch.setattr(Trace, "elapsed_ms", lambda self: 3000)
+    pipeline = Pipeline(settings, store, FakeEmbedder(), QueuedLLM("Đáp án [1]."))
+    response = pipeline.answer(AskRequest(question="Hạn nộp thì sao?", history=HISTORY))
+    assert response.meta.latency_ms == 3000
+    assert response.meta.processing_ms == 800
 
 
 def test_request_log_marks_cancelled_stream(store, settings):
