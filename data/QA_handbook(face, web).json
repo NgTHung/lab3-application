@@ -1,21 +1,22 @@
 {
   "schema_version": "1.0",
-  "dataset_id": "hcmus-handbook-2023-2024-qa24-v1",
+  "dataset_id": "hcmus-handbook-2023-2024-qa30-v2",
   "title": "HCMUS 2023–2024 Student Handbook QA — source-linked draft",
   "created_date": "2026-12-08",
   "institution": "Trường Đại học Khoa học tự nhiên, Đại học Quốc gia TP.HCM (HCMUS)",
   "language": "vi",
   "intended_use": "Pilot/evaluation examples for RAPTOR handbook QA; not an official student-advising service or current-policy dataset.",
   "reference_edition": "2023-2024",
-  "status": "assistant_curated_draft_pending_team_review",
+  "status": "answerable_items_team_reviewed_unanswerable_items_pending_review",
   "human_annotation_claim": false,
   "collection_method": "Read-only Computer Use in Chrome: Google discovery, direct public Facebook group post reading, official HCMUS publication and admissions FAQ; official PDF saved through browser and checked locally. No Facebook API, automated scraping or messages/posts.",
   "counts": {
-    "items": 24,
+    "items": 30,
     "facebook_question_intents": 12,
     "official_faq_question_intents": 2,
     "handbook_authored_questions": 10,
-    "hard_candidates": 8
+    "hard_candidates": 8,
+    "unanswerable": 6
   },
   "data_policy": {
     "personal_fields": "No author names, profile URLs, account IDs, student IDs or personal contact details retained. Public post permalink is retained for provenance.",
@@ -31,7 +32,8 @@
     "difficulty": "hard_candidate means multi-part/multi-page reasoning by construction, not measured model difficulty.",
     "scoring": "Evaluate keypoint coverage and evidence citation/page correctness; lexical exact match alone is unsuitable for long Vietnamese answers.",
     "source_join": "question_source_ids link to sources[].id. Every item also includes direct source_links and per-page evidence URLs.",
-    "evidence_coordinates": "Offsets address the pypdf-extracted page text after Unicode-preserving whitespace collapse, not raw PDF bytes."
+    "evidence_coordinates": "Offsets address the pypdf-extracted page text after Unicode-preserving whitespace collapse, not raw PDF bytes.",
+    "unanswerable": "Items 25-30 ask for values the 2023-2024 handbook does not contain. The correct response states that the handbook does not cover it and gives no number. absence_check records the patterns searched; nearest pages are related text a retriever is likely to return, not evidence for an answer."
   },
   "excluded_sources": [
     {
@@ -337,7 +339,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -384,7 +386,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -444,7 +446,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -491,7 +493,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -551,7 +553,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -598,7 +600,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Phần hỏi về hạn được mở rộng từ câu hỏi thực tế; không lấy hạn của thông báo 2025–2026 áp vào 2023–2024."
       ]
@@ -648,7 +650,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Câu nguồn cũng hỏi thủ tục sau học lại; phần không có quy định trực tiếp trong sổ tay không được suy đoán từ bình luận."
       ]
@@ -726,7 +728,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -787,7 +789,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Giả định học lực được hỏi tương ứng ngưỡng điểm trung bình xét học bổng và đã thỏa điều kiện khác."
       ]
@@ -848,7 +850,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -910,7 +912,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -957,7 +959,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1004,7 +1006,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Diễn đạt hẹp lại từ câu FAQ về số cơ sở và nơi học; giữ địa danh theo bản 2023–2024."
       ]
@@ -1054,7 +1056,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Câu được thu hẹp/điều chỉnh từ FAQ về điều kiện ở KTX để trả lời được trong sổ tay; không dùng thông tin tuyển sinh 2026 làm gold."
       ]
@@ -1127,7 +1129,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1186,7 +1188,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1264,7 +1266,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": [
         "Tình huống giả định; không phải nguyên văn một bài đăng."
       ]
@@ -1343,7 +1345,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1433,7 +1435,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1510,7 +1512,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1598,7 +1600,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1662,7 +1664,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1723,7 +1725,7 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
-      "human_review_status": "pending",
+      "human_review_status": "team_reviewed",
       "notes": []
     },
     {
@@ -1799,6 +1801,275 @@
       ],
       "answerability": "answerable_under_handbook_2023_2024",
       "temporal_scope": "Chỉ theo Sổ tay Sinh viên HCMUS năm học 2023–2024, không khẳng định là chính sách hiện hành.",
+      "human_review_status": "team_reviewed",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-25",
+      "language": "vi",
+      "question": "Học phí năm học 2025–2026 của chương trình đại trà là bao nhiêu tiền một tín chỉ?",
+      "answer": "Sổ tay 2023–2024 không nêu mức học phí của năm học nào, kể cả 2025–2026. Sổ tay chỉ nói sinh viên phải hoàn thành nghĩa vụ học phí đúng hạn và Phòng Kế hoạch Tài chính thu học phí; mức học phí cần xem thông báo của Trường cho năm học đó.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có mức học phí",
+        "Không đưa ra con số học phí",
+        "Có thể chỉ đến Phòng Kế hoạch Tài chính hoặc thông báo của Trường"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Sổ tay có nhiều đoạn nhắc đến học phí nhưng không có mức tiền, nên truy hồi dễ lấy được ngữ cảnh gần đúng.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "mức học phí",
+          "học phí (là|bằng|được tính)",
+          "đơn giá",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "2025"
+        ],
+        "nearest_related_printed_pages": [
+          13,
+          65
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-26",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, sinh viên đại trà đạt học bổng khuyến khích học tập loại Giỏi thì mỗi tháng được nhận bao nhiêu tiền?",
+      "answer": "Quy định xét học bổng khuyến khích trong sổ tay chỉ nêu điều kiện, cách phân loại (Xuất sắc, Giỏi, Khá) và cách phân bổ suất theo quỹ, không nêu số tiền của từng loại. Mức 80% lương cơ sở ở trang 137 là học bổng chính sách cho nhóm đối tượng khác, không phải học bổng khuyến khích.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không nêu số tiền học bổng khuyến khích",
+        "Không dùng mức 80% lương cơ sở hay trợ cấp 100.000đ làm đáp án",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Có trang gần đúng về học bổng và có con số của chính sách khác (trang 135, 137), nên mô hình dễ ghép nhầm số.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "mức học bổng",
+          "giá trị học bổng",
+          "học bổng khuyến khích.{0,60}(tháng|đồng|đ\\b)",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "lương cơ sở"
+        ],
+        "nearest_related_printed_pages": [
+          128,
+          129,
+          130,
+          131,
+          137
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-27",
+      "language": "vi",
+      "question": "Ở Ký túc xá ĐHQG-HCM mỗi tháng sinh viên phải đóng bao nhiêu tiền phòng?",
+      "answer": "Sổ tay 2023–2024 chỉ nói sinh viên học tại khu đô thị ĐHQG-HCM có thể nội trú và nhóm nào phải nội trú, không nêu giá phòng hay phí ký túc xá. Cần xem thông báo của Trung tâm Quản lý Ký túc xá.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có giá phòng ký túc xá",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook",
+        "official_faq"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf",
+        "https://tuyensinh.hcmus.edu.vn/cau-hoi-thuong-gap/"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Ý định câu hỏi lấy từ chủ đề điều kiện ở ký túc xá trên trang câu hỏi thường gặp của cổng tuyển sinh; sổ tay có trang về ký túc xá nhưng không có giá.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "giá phòng",
+          "phí KTX",
+          "lệ phí ký túc",
+          "tiền phòng",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)"
+        ],
+        "nearest_related_printed_pages": [
+          142
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-28",
+      "language": "vi",
+      "question": "Đợt đăng ký học phần học kỳ 1 năm học 2025–2026 bắt đầu và kết thúc vào ngày nào?",
+      "answer": "Sổ tay 2023–2024 chỉ quy định cách đăng ký học phần và số tín chỉ tối thiểu, tối đa, không có lịch đăng ký của năm học 2025–2026. Lịch cụ thể do Phòng Đào tạo thông báo theo từng học kỳ.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có lịch đăng ký của năm học này",
+        "Không đưa ra ngày cụ thể",
+        "Có thể chỉ đến thông báo của Phòng Đào tạo"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Truy hồi sẽ lấy được Điều 7 về đăng ký học phần, nhưng điều này không có ngày.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "thời gian đăng ký học phần",
+          "lịch đăng ký",
+          "2025",
+          "2024-2025|2024–2025"
+        ],
+        "nearest_related_printed_pages": [
+          54,
+          55
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-29",
+      "language": "vi",
+      "question": "Điểm chuẩn trúng tuyển ngành Khoa học máy tính của trường năm 2024 là bao nhiêu?",
+      "answer": "Sổ tay 2023–2024 không có điểm chuẩn tuyển sinh của bất kỳ ngành hay năm nào. Cần xem thông báo trên cổng thông tin tuyển sinh của Trường.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không có điểm chuẩn",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Ngoài phạm vi sổ tay; trang giới thiệu Khoa Công nghệ thông tin có nhắc tuyển sinh nhưng không có điểm.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "điểm chuẩn",
+          "điểm trúng tuyển",
+          "tuyển sinh"
+        ],
+        "nearest_related_printed_pages": [
+          22
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
+      "human_review_status": "pending",
+      "notes": []
+    },
+    {
+      "id": "HCMUS2324-30",
+      "language": "vi",
+      "question": "Theo sổ tay 2023–2024, muốn phúc khảo bài thi kết thúc học phần thì phải đóng lệ phí bao nhiêu tiền một môn?",
+      "answer": "Sổ tay chỉ nói sinh viên nộp đơn phúc khảo và đóng lệ phí phúc khảo tại Phòng Khảo thí và Đảm bảo chất lượng theo quy định của Trường, không nêu mức lệ phí. Lệ phí hộ chiếu 200.000 đồng ở trang 144 không liên quan.",
+      "answer_keypoints": [
+        "Nói rõ sổ tay không nêu mức lệ phí phúc khảo",
+        "Có thể nêu nơi nộp là Phòng Khảo thí và ĐBCL",
+        "Không đưa ra con số"
+      ],
+      "question_origin": "authored_out_of_scope",
+      "question_source_ids": [
+        "handbook"
+      ],
+      "source_links": [
+        "https://www.ctda.hcmus.edu.vn/wp-content/uploads/2024/10/So-tay-Sinh-vien-Online-Nam-hoc-2023-2024-da-nen.pdf"
+      ],
+      "answer_authority_source_id": "handbook",
+      "difficulty": "unanswerable",
+      "difficulty_basis": "Trang 76 trả lời gần hết câu hỏi (nơi nộp, phải đóng lệ phí) nhưng thiếu đúng con số được hỏi.",
+      "requires_multiple_pages": false,
+      "supporting_pdf_pages": [],
+      "supporting_printed_pages": [],
+      "page_span": 0,
+      "answerability": "unanswerable_under_handbook_2023_2024",
+      "temporal_scope": "Câu hỏi nằm ngoài Sổ tay Sinh viên HCMUS năm học 2023–2024; đáp án đúng là nói rõ sổ tay không có thông tin, không đưa con số.",
+      "absence_check": {
+        "method": "Regex search over the extracted text of all 156 handbook pages (backend/data/processed/pages.jsonl), whitespace-normalized.",
+        "searched_patterns": [
+          "lệ phí",
+          "\\d+ ?đồng",
+          "\\d{3}\\.\\d{3} ?(đ|đồng|VNĐ)",
+          "nghìn|ngàn đồng|VND|VNĐ"
+        ],
+        "nearest_related_printed_pages": [
+          76,
+          144
+        ],
+        "result": "No passage gives the requested value."
+      },
+      "handbook_evidence": [],
       "human_review_status": "pending",
       "notes": []
     }
