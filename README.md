@@ -123,7 +123,8 @@ If the model uses the whole limit on thinking and writes no answer, `/ask` retur
 
 ## Evaluation
 
-The test set is `data/QA_handbook(face, web).json` (24 questions). Convert it to the line format in
+The test set is `data/QA_handbook(face, web).json`: 24 answerable questions and 6 the handbook does
+not answer (later fees and dates, amounts it never states). Convert it to the line format in
 `contracts/qa.example.jsonl`, then run it:
 
 ```powershell
@@ -139,7 +140,9 @@ question so a provider slowdown hits every mode alike. Results go to
 The script prints, per mode: gold-page recall over all retrieved nodes and over leaves only,
 refusals, numbers in the answer found in neither the context nor the question, and first-token and
 total latency. A computed number (such as an average) is also flagged, so check flagged answers by
-hand. A partial answer that says one part is not covered counts as a refusal.
+hand. A partial answer that says one part is not covered counts as a refusal. A refusal is detected
+only by the phrase "Sổ tay không đề cập", so an answer that declines in other words (e.g. "Sổ tay
+không nêu mức lệ phí") counts as answered; read the unanswerable answers to check.
 
 To compare readers on the same retrieved context, interleaved:
 `uv run python -m scripts.reasoning_bench --qa eval/data/handbook_qa.jsonl --models zai-org/GLM-5.3-Flash,Qwen/Qwen4-35B-A3B --variants effort_high --repeats 2`.
