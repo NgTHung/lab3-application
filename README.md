@@ -1,18 +1,89 @@
 # Sổ tay Sinh viên Q&A (Lab 3 application)
 
 A question answering app over the HCMUS student handbook (Sổ tay Sinh viên 2023-2024),
-built on RAPTOR collapsed-tree retrieval.
+built on RAPTOR collapsed-tree retrieval. Students ask in Vietnamese and get an answer that
+cites the handbook pages it used, with each citation opening the PDF at that page.
+
+- Live demo: https://sotay-qa.ancon-pickerel.ts.net/ (runs on a team member's server, so it
+  may be offline)
+- Demo video: https://drive.google.com/file/d/1Q96DL5wMnMCgkkRlkB2yccawowpyYrbs/view
+- Prebuilt index and handbook PDF: [release `index-86b3bd444458`](https://github.com/NgTHung/lab3-application/releases/tag/index-86b3bd444458)
+- Reproduction experiments (NarrativeQA, QASPER, QuALITY and the new dataset): https://github.com/TNhPhat/RAPTOR
+
+## What the app does
+
+- **Answers with citations.** The answer streams in as it is written, with a numbered
+  citation after each point. The side panel lists the retrieved nodes with their layer and
+  pages, opens the cited PDF page, and expands a summary node into the passages under it.
+- **Declines what the handbook does not cover.** When the retrieved text does not answer the
+  question, the reader replies "Sổ tay không đề cập đến nội dung này" instead of guessing.
+- **Multi-turn chat.** Follow-up questions are rewritten into standalone ones before retrieval.
+  Conversations are kept in the browser (IndexedDB) and can be reopened from the history
+  sidebar.
+- **Four retrieval modes** (`raptor`, `flat`, `bm25`, `hybrid`) under the advanced options,
+  and a compare page (`#so-sanh`) that runs one question through all four side by side and
+  lets the user vote for the best answer.
+- **Feedback.** Every answer can be rated; votes go to `backend/data/feedback.jsonl`.
+
+## Layout
 
 ```
 backend/     FastAPI + RAPTOR pipeline (Python, uv)
   app/         API (routes.py), contract (schemas.py), services/ (pipeline, retrievers, llm, mock)
-  indexing/    offline: extract.py -> chunk.py -> build_tree.py
+  indexing/    offline: extract.py -> chunk.py -> build_tree.py; raptor/ = vendored upstream code
   eval/        run_eval.py (calls the pipeline directly, no HTTP), prepare_handbook_qa.py
+  scripts/     llm_smoke, reasoning_bench, request_stats, export_openapi
 frontend/    Vite + React + TanStack Query, typed client generated from the contract
 contracts/   openapi.json (generated), qa.example.jsonl (test-set line format)
+data/        handbook test set (QA_handbook(face, web).json)
 ```
 
-## Quick start: frontend work, no GPU or API key needed
+## Quick start: run the app with the prebuilt index
+
+This is the recommended way to run the app. Building the index yourself needs an LLM API key,
+about 180 summarization calls, and gives a different tree each time (see
+[Rebuilding the index](#rebuilding-the-index-optional)). The prebuilt index is the one every
+result in the report was measured on.
+
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20 or newer, and an
+API key for an OpenAI-compatible endpoint (the default is [Featherless](https://featherless.ai)
+with `zai-org/GLM-5.3-Flash`). No GPU is needed.
+
+```powershell
+git clone https://github.com/NgTHung/lab3-application
+cd lab3-application
+
+# 1. Prebuilt index -> backend/index/, handbook PDF -> backend/data/raw/sotay.pdf
+$rel = "https://github.com/NgTHung/lab3-application/releases/download/index-86b3bd444458"
+curl.exe -L -o index.zip "$rel/sotay-index-86b3bd444458.zip"
+tar -xf index.zip                    # on Linux/macOS: unzip index.zip
+New-Item -ItemType Directory -Force backend/data/raw | Out-Null
+curl.exe -L -o backend/data/raw/sotay.pdf "$rel/sotay.pdf"
+
+# 2. Backend dependencies and settings
+cd backend
+uv sync --python 3.12 --extra ml
+Copy-Item .env.example .env          # then edit .env: MOCK=false, LLM_API_KEY=<your key>
+
+# 3. Build the frontend once; the backend serves it at /
+cd ../frontend
+npm install
+npm run build
+
+# 4. Start
+cd ../backend
+uv run uvicorn app.main:app --port 8000
+```
+
+Open http://localhost:8000. The first start downloads the `BAAI/bge-m3` embedding model
+(about 2.3 GB) from Hugging Face. `http://localhost:8000/api/health` should then report
+`"index_loaded": true` and `"index_version": "86b3bd444458"`. To check the API key and model
+alone: `uv run python -m scripts.llm_smoke`.
+
+On Windows, set `$env:PYTHONUTF8=1` if the console fails to print Vietnamese text. To run the
+same thing in Docker instead, see [Hosting](#hosting-own-server-docker).
+
+## Frontend work without a model or API key
 
 ```powershell
 cd backend
@@ -27,7 +98,7 @@ npm run dev                          # http://localhost:5173, /api is proxied to
 
 In mock mode, the question `!refuse` returns a refusal and `!error` returns an error, for testing UI states.
 
-## Real pipeline
+## Rebuilding the index (optional)
 
 ```powershell
 cd backend
@@ -38,24 +109,99 @@ uv sync --python 3.12 --extra ml --extra indexing
 uv run python -m indexing.extract
 uv run python -m indexing.chunk --max-tokens 250
 
-# 2. Index. Full RAPTOR tree: clusters with the official RAPTOR code (indexing/raptor, vendored
-#    unchanged), then summarizes each cluster with the LLM in .env (about 130 calls for the first
-#    layer over 648 leaves, fewer for each layer above).
-#    Needs the indexing extra: uv sync --extra ml --extra indexing
+# 2. RAPTOR tree: clusters each layer with the official RAPTOR code, then summarizes each
+#    cluster with the LLM in .env (121 calls for the first layer over 648 leaves, fewer above).
 uv run python -m indexing.build_tree
 #    Progress is saved in <out>/_checkpoint after every summary. If a run stops (provider
 #    error, crash), continue it without repeating finished LLM calls:
 # uv run python -m indexing.build_tree --resume
-#    Leaves only (no LLM calls), enough for the `flat` mode:
+#    Leaves only (no LLM calls), enough for the `flat` and `bm25` modes:
 # uv run python -m indexing.build_tree --flat-only
-
-# 3. Serve: in .env set MOCK=false and LLM_API_KEY=...
-uv run uvicorn app.main:app --port 8000
 ```
 
-On Windows, set `$env:PYTHONUTF8=1` if the console fails to print Vietnamese text.
+Things to know before rebuilding:
 
-## API contract
+- **Each build is a different tree.** Upstream RAPTOR creates UMAP without a `random_state`,
+  so two builds from the same chunks cluster differently, and LLM summaries vary between runs
+  too. A rebuilt index gets a new `index_version` and will not reproduce the report's numbers;
+  use the prebuilt one for that.
+- **Why the build can crash, and what we changed.** Upstream re-clusters any cluster over
+  3,500 tokens, and for a cluster of 2-4 nodes UMAP fails with `n_neighbors must be greater
+  than 1`. Our first builds hit this at layers 2 and 4, because uncapped GLM-5.3 summaries ran
+  past 500 tokens. Two changes fixed it: the summary prompt asks for one paragraph of about
+  150 words (the paper's summaries average 131 tokens), and a small-cluster guard in
+  `cluster_layer` keeps such a group as one cluster instead of splitting it. The guard is
+  counted in the manifest as `clusters_kept_whole`, which is 0 for the prebuilt index, so its
+  clusters are exactly upstream's.
+- **Provider errors** (empty `choices`, timeouts) are retried up to 4 times per summary, and
+  `--resume` picks up after anything worse.
+
+## Design decisions
+
+- **Upstream RAPTOR code, unchanged.** `backend/indexing/raptor/` holds `cluster_utils.py`,
+  `tree_structures.py` and `utils.py` byte-identical to
+  [parthsarthi03/raptor](https://github.com/parthsarthi03/raptor) at commit `7da1d48` (MIT).
+  All adaptation lives in our own `indexing/build_tree.py`; the one behavioural deviation is
+  the small-cluster guard above. `backend/indexing/raptor/README.md` lists the upstream
+  quirks we kept and how to diff the files against upstream.
+- **Collapsed-tree retrieval by default.** As in the paper, all layers are searched together
+  by cosine similarity and the context is filled to a token budget (3,000 by default) from the
+  top of the ranking. The leaves-only `flat` mode is the baseline we compare against.
+- **Chunks of at most 250 tokens**, starting at every section and article heading (Điều N) so
+  no chunk spans two articles, with the section and article titles in front. The paper's
+  100-token chunks are too short for a rule whose conditions and exceptions take several
+  sentences. Each chunk records its PDF page, so citations can point to it.
+- **BGE-M3 embeddings** for leaves, summaries and queries. The handbook and the questions are
+  Vietnamese, and the paper's SBERT model (`multi-qa-mpnet-base-cos-v1`) is trained on English.
+- **GLM-5.3-Flash as reader and summarizer**, with `reasoning_effort=high`. On the 24
+  answerable test questions it was faster than Qwen4-35B-A3B (median 3.3 s against 5.5 s,
+  faster on 38 of 48 paired calls) because Qwen thinks and writes more, although GLM wrongly
+  declined more answerable questions (6 of 48 against 2). `high` keeps GLM's thinking short;
+  the provider default once spent the whole token limit on thinking.
+- **Answer only from the context, with one fixed refusal sentence.** The reader prompt makes
+  the model cite a node after each point and reply "Sổ tay không đề cập đến nội dung này" when
+  the context has no answer, so refusals can be counted automatically.
+- **Prebuilt index shipped as a release**, not in git, so the repository stays small and the
+  exact tree behind the reported results stays available.
+
+## Evaluation
+
+The test set is `data/QA_handbook(face, web).json`, 30 single-turn questions. Of the 24 the
+handbook answers, twelve paraphrase questions from a public HCMUS Facebook group, two come from
+the admissions FAQ and ten were written from the handbook; 13 need one page and 11 need two or
+more. The other 6 ask for values the handbook never gives (later fees and dates, amounts it
+never states). Each item has a reference answer, key points and evidence pages. Convert it
+to the line format in `contracts/qa.example.jsonl`, then run it:
+
+```powershell
+cd backend
+uv run python -m eval.prepare_handbook_qa        # -> eval/data/handbook_qa.jsonl
+uv run python -m eval.run_eval --qa eval/data/handbook_qa.jsonl --modes raptor,flat --repeats 3
+# also: --modes raptor,flat,bm25,hybrid; LLM_MODEL=... to try another reader
+```
+
+Questions go through `Pipeline.stream` one at a time, with the modes alternating question by
+question so a provider slowdown hits every mode alike. Results go to
+`backend/eval/results/{tag}_{index_version}.jsonl` (full response per question, mode and repeat).
+The script prints, per mode: gold-page recall over all retrieved nodes and over leaves only,
+refusals, numbers in the answer found in neither the context nor the question, and first-token and
+total latency. A computed number (such as an average) is also flagged, so check flagged answers by
+hand. A partial answer that says one part is not covered counts as a refusal. A refusal is detected
+only by the phrase "Sổ tay không đề cập", so an answer that declines in other words (e.g. "Sổ tay
+không nêu mức lệ phí") counts as answered; read the unanswerable answers to check.
+
+Results on the prebuilt index, three runs per mode, answers graded correct / partial / wrong
+without knowing the mode: RAPTOR 54 / 14 / 4 of 72, leaves only 55 / 14 / 3. Both modes declined
+all 36 unanswerable runs. The summaries helped on one question and hurt on two; in one of those,
+a layer-2 summary had inverted a rule that its layer-1 child stated correctly. The report
+discusses these results and a small pilot comparing the app with searching the PDF.
+
+To compare readers on the same retrieved context, interleaved:
+`uv run python -m scripts.reasoning_bench --qa eval/data/handbook_qa.jsonl --models zai-org/GLM-5.3-Flash,Qwen/Qwen4-35B-A3B --variants effort_high --repeats 2`.
+
+## API reference
+
+### Endpoints
 
 | Method | Path | Notes |
 |---|---|---|
@@ -103,7 +249,7 @@ from the top of their ranking and stop at the first node that does not fit.
 | `bm25` | Okapi BM25 (k1=1.5, b=0.75) over syllables + adjacent syllable pairs; no embedding call | all tree layers, only nodes sharing a term with the question |
 | `hybrid` | Reciprocal Rank Fusion (k=60) of the `raptor` and `bm25` rankings | all tree layers |
 
-The BM25 index is built in memory from `index/nodes.jsonl` on first use (about 0.1 s for 648 nodes).
+The BM25 index is built in memory from `index/nodes.jsonl` on first use (about 0.1 s for the 826 nodes of the prebuilt index).
 `retrieved[].score` is the cosine similarity, the BM25 score or the RRF score, depending on the mode.
 
 **Thinking tags.** Some chat templates write `<think>` into the prompt, so the model's output
@@ -124,39 +270,6 @@ hits the limit, `meta.truncated` is true and the answer ends with a note saying 
 If the model uses the whole limit on thinking and writes no answer, `/ask` returns 502 and
 `/ask/stream` sends an `error` event.
 
-## Evaluation
-
-The test set is `data/QA_handbook(face, web).json`: 24 answerable questions and 6 the handbook does
-not answer (later fees and dates, amounts it never states). Convert it to the line format in
-`contracts/qa.example.jsonl`, then run it:
-
-```powershell
-cd backend
-uv run python -m eval.prepare_handbook_qa        # -> eval/data/handbook_qa.jsonl
-uv run python -m eval.run_eval --qa eval/data/handbook_qa.jsonl --modes raptor,flat --repeats 3
-# also: --modes raptor,flat,bm25,hybrid; LLM_MODEL=... to try another reader
-```
-
-Questions go through `Pipeline.stream` one at a time, with the modes alternating question by
-question so a provider slowdown hits every mode alike. Results go to
-`backend/eval/results/{tag}_{index_version}.jsonl` (full response per question, mode and repeat).
-The script prints, per mode: gold-page recall over all retrieved nodes and over leaves only,
-refusals, numbers in the answer found in neither the context nor the question, and first-token and
-total latency. A computed number (such as an average) is also flagged, so check flagged answers by
-hand. A partial answer that says one part is not covered counts as a refusal. A refusal is detected
-only by the phrase "Sổ tay không đề cập", so an answer that declines in other words (e.g. "Sổ tay
-không nêu mức lệ phí") counts as answered; read the unanswerable answers to check.
-
-To compare readers on the same retrieved context, interleaved:
-`uv run python -m scripts.reasoning_bench --qa eval/data/handbook_qa.jsonl --models zai-org/GLM-5.3-Flash,Qwen/Qwen4-35B-A3B --variants effort_high --repeats 2`.
-
-## Demo build: one process, one URL
-
-```powershell
-cd frontend; npm run build      # backend serves frontend/dist at /
-cd ../backend; uv run uvicorn app.main:app --port 8000
-```
-
 ## Hosting (own server, Docker)
 
 The root `Dockerfile` builds one image: the frontend is built in a Node stage, and
@@ -173,7 +286,11 @@ Measured on an i7-12700H: about 2 GB of RAM after the first question, 15-30 s to
 **1. Server setup (once).** Linux with Docker Engine and the compose plugin
 (`curl -fsSL https://get.docker.com | sh`). Clone the repo and check out this branch.
 
-**2. Copy the gitignored data** from the machine that built the index (PowerShell, OpenSSH):
+**2. Get the gitignored data.** Either download the prebuilt index and PDF on the server
+(`curl -LO` the two assets of the
+[`index-86b3bd444458` release](https://github.com/NgTHung/lab3-application/releases/tag/index-86b3bd444458),
+`unzip sotay-index-86b3bd444458.zip` at the repo root, `mv sotay.pdf backend/data/raw/`), or
+copy them from the machine that built the index (PowerShell, OpenSSH):
 
 ```powershell
 ssh USER@SERVER "mkdir -p ~/lab3-application/backend/data/raw"
